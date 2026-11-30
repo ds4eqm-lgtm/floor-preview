@@ -609,11 +609,11 @@ window.PRODUCTS = [
   /* 헤링본 (프리미엄 우드 맨 뒤): 기존 NPW10072, NPW10042 와 같은 제품, 시공 방법만 헤링본
      그림 한 장 = 판재 950 × 184 mm 를 45도로 깐 반복 무늬 한 칸 (가로 950×√2, 세로 184×√2×5 mm) */
   {
-    name: "NPW10072(헤링본)",
-    code: "NPW10072HB",
+    name: "NPW10042(헤링본)",
+    code: "NPW10042HB",
     category: "프리미엄 우드",
-    image: "tiles/NPW10072HB.jpg",
-    thumb: "thumbs/NPW10072HB.jpg",
+    image: "tiles/NPW10042HB.jpg",
+    thumb: "thumbs/NPW10042HB.jpg",
     width: 1343.5,
     height: 1301.1,
     plankW: 184,
@@ -622,11 +622,11 @@ window.PRODUCTS = [
     url: ""
   },
   {
-    name: "NPW10042(헤링본)",
-    code: "NPW10042HB",
+    name: "NPW10072(헤링본)",
+    code: "NPW10072HB",
     category: "프리미엄 우드",
-    image: "tiles/NPW10042HB.jpg",
-    thumb: "thumbs/NPW10042HB.jpg",
+    image: "tiles/NPW10072HB.jpg",
+    thumb: "thumbs/NPW10072HB.jpg",
     width: 1343.5,
     height: 1301.1,
     plankW: 184,
