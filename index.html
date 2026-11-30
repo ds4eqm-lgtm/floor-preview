@@ -654,7 +654,7 @@ const FLOORISH=new Set(["floor","flooring"]);
 /* 창문, 문, 바깥 풍경: 이 둘레에 떨어져 있는 바닥 조각은 베란다나 창밖으로 봄 */
 const OPENING=new Set(["windowpane","door","screen door","curtain","blind","railing","bannister","fence","sky","building","skyscraper","house","tree","mountain","hill","palm"]);
 const HEIC_URL="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js";
-const VERSION="2026.11.30b";
+const VERSION="2026.11.30c";
 const bust=u=>u+(u.indexOf("?")<0?"?":"&")+"v="+VERSION;
 const PICK_KEY="floorPickAt";
 /* 바닥을 다 깐 뒤 사진 위 안내 */
@@ -1059,10 +1059,15 @@ function computeLighting(){
   let gLM=LM,gM=M;for(let k=0;k<3;k++){gLM=boxBlur(gLM,sw,shh,BR);gM=boxBlur(gM,sw,shh,BR);}
   const c=document.createElement("canvas");c.width=sw;c.height=shh;
   const x=c.getContext("2d"),id=x.createImageData(sw,shh);
+  /* 칠한 곳(초록) 경계가 계단처럼 보이지 않게 칠한 비율도 부드럽게 퍼뜨림 */
+  let PW=new Float32Array(n);for(let i=0;i<n;i++)PW[i]=md[i*4+1]/255;
+  for(let k=0;k<2;k++)PW=boxBlur(PW,sw,shh,2);
   for(let i=0;i<n;i++){
     const g=gM[i]>.005?(gLM[i]/gM[i])/med:1;
     let s=bM[i]>.02?(bLM[i]/bM[i])/med:g;
-    const pw=md[i*4+1]/255;if(pw>0)s=s+(g-s)*Math.min(1,pw*1.5);
+    /* 가까운 밝기 차이(물건 그림자, 얼룩, 햇빛 자국)는 아주 약하게만 남김: 넓은 흐름 g 에서 조금만 벗어나게 */
+    if(g>0){let r=Math.pow(Math.max(.05,s/g),.35);r=Math.max(.88,Math.min(1.05,r));s=g*r;}
+    const pw=Math.max(PW[i],md[i*4+1]/255*.5);if(pw>0)s=s+(g-s)*Math.min(1,pw*1.5);
     if(s>1)s=1+(s-1)*.45;
     s=Math.max(.3,Math.min(1.4,s));
     const v=Math.round(s/2*255);
@@ -2165,6 +2170,8 @@ view.addEventListener("pointermove",e=>{
 function endPtr(e){
   const wasPan=panPt;ptrs.delete(e.pointerId);
   if(ptrs.size<2&&pinch){pinch=null;lastTap=null;if(ptrs.size===1&&S.zoom>1){const a=[...ptrs.values()][0];panPt={x:a.x,y:a.y,moved:99};}else panPt=null;drawing=false;return;}
+  /* 붓질이 끝나면 칠한 곳 밝기를 바로 다시 맞춤 (그림자 없이 주변 바닥과 같게) */
+  if(drawing&&S.brush&&S.W){computeLighting();render();}
   drawing=false;panPt=null;
   /* 두 번 톡: 붓, 비교 중이 아닐 때 그 자리 2.5배, 확대돼 있으면 원래대로 */
   if(e.type==="pointerup"&&wasPan&&wasPan.moved<12&&!S.brush&&!S.compare){
