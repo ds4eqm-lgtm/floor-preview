@@ -654,7 +654,7 @@ const FLOORISH=new Set(["floor","flooring"]);
 /* 창문, 문, 바깥 풍경: 이 둘레에 떨어져 있는 바닥 조각은 베란다나 창밖으로 봄 */
 const OPENING=new Set(["windowpane","door","screen door","curtain","blind","railing","bannister","fence","sky","building","skyscraper","house","tree","mountain","hill","palm"]);
 const HEIC_URL="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js";
-const VERSION="2026.11.30c";
+const VERSION="2026.11.30d";
 const bust=u=>u+(u.indexOf("?")<0?"?":"&")+"v="+VERSION;
 const PICK_KEY="floorPickAt";
 /* 바닥을 다 깐 뒤 사진 위 안내 */
@@ -1044,7 +1044,8 @@ function computeLighting(){
   for(let i=0;i<n;i++){
     L[i]=.2126*LIN[pd[i*4]]+.7152*LIN[pd[i*4+1]]+.0722*LIN[pd[i*4+2]];
     /* 바닥 고치기로 칠한 곳(초록)은 원래 사진 밝기(물건, 그림자)를 안 씀. 주변 바닥 밝기 흐름이 이어지게 */
-    if(md[i*4]>247&&md[i*4+1]<128){M[i]=1;vals.push(L[i]);}
+    /* 바닥 확실한 정도에 따라 0~1 로 부드럽게 (딱 잘린 경계가 계단 무늬로 보이지 않게) */
+    if(md[i*4+1]<128){const w=Math.max(0,Math.min(1,(md[i*4]-150)/97));if(w>0){M[i]=w;if(w>=1)vals.push(L[i]);}}
   }
   if(vals.length<8)for(let i=0;i<n;i++)if(md[i*4]>127&&md[i*4+1]<128&&!M[i]){M[i]=1;vals.push(L[i]);}
   vals.sort((a,b)=>a-b);
@@ -1062,15 +1063,26 @@ function computeLighting(){
   /* 칠한 곳(초록) 경계가 계단처럼 보이지 않게 칠한 비율도 부드럽게 퍼뜨림 */
   let PW=new Float32Array(n);for(let i=0;i<n;i++)PW[i]=md[i*4+1]/255;
   for(let k=0;k<2;k++)PW=boxBlur(PW,sw,shh,2);
+  let SS=new Float32Array(n);
   for(let i=0;i<n;i++){
     const g=gM[i]>.005?(gLM[i]/gM[i])/med:1;
-    let s=bM[i]>.02?(bLM[i]/bM[i])/med:g;
-    /* 가까운 밝기 차이(물건 그림자, 얼룩, 햇빛 자국)는 아주 약하게만 남김: 넓은 흐름 g 에서 조금만 벗어나게 */
-    if(g>0){let r=Math.pow(Math.max(.05,s/g),.35);r=Math.max(.88,Math.min(1.05,r));s=g*r;}
+    /* 가까운 밝기 차이(물건 그림자, 얼룩, 햇빛 자국)는 아주 약하게만 남김: 넓은 흐름 g 에서 조금만 벗어나게
+       주변 바닥 정보가 적을수록 g 쪽으로 부드럽게 넘어감 (갑자기 바뀌는 칸이 없어야 계단 무늬가 안 생김) */
+    let s=g;
+    if(bM[i]>1e-4&&g>0){
+      const loc=(bLM[i]/bM[i])/med;
+      let r=Math.pow(Math.max(.05,loc/g),.35);r=Math.max(.9,Math.min(1.04,r));
+      let w=Math.max(0,Math.min(1,(bM[i]-.02)/.4));w=w*w*(3-2*w);
+      s=g*(1+(r-1)*w);
+    }
     const pw=Math.max(PW[i],md[i*4+1]/255*.5);if(pw>0)s=s+(g-s)*Math.min(1,pw*1.5);
     if(s>1)s=1+(s-1)*.45;
-    s=Math.max(.3,Math.min(1.4,s));
-    const v=Math.round(s/2*255);
+    SS[i]=Math.max(.3,Math.min(1.4,s));
+  }
+  /* 마지막으로 한 번 더 살짝 펴서 칸 경계를 없앰 */
+  for(let k=0;k<2;k++)SS=boxBlur(SS,sw,shh,1);
+  for(let i=0;i<n;i++){
+    const v=Math.round(SS[i]/2*255);
     id.data[i*4]=v;id.data[i*4+1]=v;id.data[i*4+2]=v;id.data[i*4+3]=255;
   }
   x.putImageData(id,0,0);S.shadeCanvas=c;upload("shade",c,false);
@@ -2164,7 +2176,10 @@ view.addEventListener("pointermove",e=>{
     const p=toImg(e),rad=S.brushSize/2*p.k,dx=p.x-lastPt.x,dy=p.y-lastPt.y,dist=Math.hypot(dx,dy),step=Math.max(1,rad/4);
     for(let t=step;t<=dist;t+=step)stamp(lastPt.x+dx*t/dist,lastPt.y+dy*t/dist,rad);
     if(dist>=step)lastPt=p;
-    uploadMask();render();
+    uploadMask();
+    /* 붓질 중에도 0.25초마다 밝기 다시 맞춤 (예전 바닥 경계 그림자가 칠한 자리에 남지 않게) */
+    const now=performance.now();if(!S.relitAt||now-S.relitAt>250){S.relitAt=now;computeLighting();}
+    render();
   }else if(S.compare)moveSplit(e);
 });
 function endPtr(e){
@@ -2490,7 +2505,7 @@ async function start(){
 window.__sim={S,setMask:src=>{setMask(src);applyAuto();},render,draw,selectProduct,homography,focal,
   cct:{rgb:cctRGB,est:rgbCCT,set:k=>{S.cctSet=k;updateWB();render();}},lens:applyLens,calibrate:()=>{calibrateScale();render();return S.camH;},
   hist:{list:()=>histList.map(m=>({id:m.id,t:m.t,hasMask:m.hasMask,params:m.params})),restore:histRestore,del:histDelete,idle:()=>histQ,detect:()=>detectQ},samAllowed,liteMode};
-if(params.get("debug")==="1")window.__sim.dbg={relight:()=>{uploadMask();computeLighting();render();},ensureModel,floorPrior,floorPriorPipeline,upsample,modelSize};
+if(params.get("debug")==="1")window.__sim.dbg={relight:()=>{uploadMask();computeLighting();render();},repaint:()=>{uploadMask();render();},ensureModel,floorPrior,floorPriorPipeline,upsample,modelSize};
 start();
 })();
 </script>
