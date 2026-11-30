@@ -15,7 +15,7 @@
 // url     제품 판매 페이지 주소 (없으면 빈칸 "")
 
 // 분류 탭 순서 (처음 열면 맨 앞 탭의 첫 제품이 선택됨)
-window.CATEGORY_ORDER = ["뉴에코홈", "프리미엄600", "프리미엄450", "프리미엄 우드", "헤링본시공"];
+window.CATEGORY_ORDER = ["뉴에코홈", "프리미엄600", "프리미엄450", "프리미엄 우드"];
 
 window.PRODUCTS = [
   {
@@ -606,12 +606,12 @@ window.PRODUCTS = [
     pattern: "stagger",
     url: ""
   },
-  /* 헤링본시공: 기존 NPW10072, NPW10042 와 같은 제품, 시공 방법만 헤링본
+  /* 헤링본 (프리미엄 우드 맨 뒤): 기존 NPW10072, NPW10042 와 같은 제품, 시공 방법만 헤링본
      그림 한 장 = 판재 950 × 184 mm 를 45도로 깐 반복 무늬 한 칸 (가로 950×√2, 세로 184×√2×5 mm) */
   {
     name: "NPW10072(헤링본)",
     code: "NPW10072HB",
-    category: "헤링본시공",
+    category: "프리미엄 우드",
     image: "tiles/NPW10072HB.jpg",
     thumb: "thumbs/NPW10072HB.jpg",
     width: 1343.5,
@@ -624,7 +624,7 @@ window.PRODUCTS = [
   {
     name: "NPW10042(헤링본)",
     code: "NPW10042HB",
-    category: "헤링본시공",
+    category: "프리미엄 우드",
     image: "tiles/NPW10042HB.jpg",
     thumb: "thumbs/NPW10042HB.jpg",
     width: 1343.5,

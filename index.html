@@ -370,7 +370,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
   .band-in{padding-block:5px}
   .logo{height:24px}
 }
-/* 2026.11.25j 폰 디자인 (시안): 흰 바탕, 회색 상단 띠, 남색 버튼과 아래 남색 메뉴 줄 */
+/* 2026.11.30a 폰 디자인 (시안): 흰 바탕, 회색 상단 띠, 남색 버튼과 아래 남색 메뉴 줄 */
 #zFull .i-off{display:none}
 #zFull[aria-pressed="true"] .i-on{display:none}
 #zFull[aria-pressed="true"] .i-off{display:inline}
@@ -452,6 +452,9 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
   /* 비교할 때 시공 후 글씨가 확대 막대에 가리지 않게 */
   .tag.r{right:60px}
 }
+/* 바닥을 다 깐 뒤 안내: 남색 반투명 띠에 굵은 글씨로 단정하게 */
+.chip.done{background:linear-gradient(90deg,rgba(31,52,83,.86),rgba(31,52,83,.72));color:#fff;font-family:"PretendardB",var(--font);font-weight:700;letter-spacing:-.01em}
+.chip.done .dot{display:none}
 /* 제품 분류 탭: 동그란 알약 대신 이름표, 버튼과 같은 네모 모양 */
 .cats button{border-radius:3px;border:0;background:var(--btn2);color:var(--btn2-ink);font-weight:400}
 .cats button[aria-selected="true"]{background:var(--navy);color:#fff}
@@ -631,11 +634,11 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
 </div>
 
 <!-- products.js, refine.js, orient.js, camera.js 를 고치면 아래 v= 값과 VERSION 값을 같이 올려야 손님 폰에 바로 반영됨 -->
-<script src="products.js?v=2026.11.25j"></script>
-<script src="refine.js?v=2026.11.25j"></script>
-<script src="orient.js?v=2026.11.25j"></script>
-<script src="camera.js?v=2026.11.25j"></script>
-<script src="samcut.js?v=2026.11.25j"></script>
+<script src="products.js?v=2026.11.30a"></script>
+<script src="refine.js?v=2026.11.30a"></script>
+<script src="orient.js?v=2026.11.30a"></script>
+<script src="camera.js?v=2026.11.30a"></script>
+<script src="samcut.js?v=2026.11.30a"></script>
 <script>
 (function(){
 "use strict";
@@ -646,14 +649,16 @@ const params=new URLSearchParams(location.search);
 const MAX_SIDE=1600;
 const MODELS=["Xenova/segformer-b1-finetuned-ade-512-512","Xenova/segformer-b0-finetuned-ade-512-512"];
 const TF_URL="https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2";
-/* 러그는 바닥이 아니라 바닥 위 물건으로 봄 (새 바닥을 깔아도 러그는 그대로 남게) */
+/* 러그는 바로 바닥으로 넣지 않고(라탄 가구 같은 것까지 바닥이 됨), 바닥과 맞닿은 러그 덩어리만 구멍 메우기에서 덮음 */
 const FLOORISH=new Set(["floor","flooring"]);
 /* 창문, 문, 바깥 풍경: 이 둘레에 떨어져 있는 바닥 조각은 베란다나 창밖으로 봄 */
 const OPENING=new Set(["windowpane","door","screen door","curtain","blind","railing","bannister","fence","sky","building","skyscraper","house","tree","mountain","hill","palm"]);
 const HEIC_URL="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js";
-const VERSION="2026.11.25j";
+const VERSION="2026.11.30a";
 const bust=u=>u+(u.indexOf("?")<0?"?":"&")+"v="+VERSION;
 const PICK_KEY="floorPickAt";
+/* 바닥을 다 깐 뒤 사진 위 안내 */
+const DONE_MSG="덜 깔린 부분은 바닥고치기로 다듬고, 다른 컬러도 깔아 보세요";
 /* 바닥 찾는 도중 휴대폰 메모리가 모자라 화면이 꺼졌다 다시 열리는지 알아내기 위한 표시
    AIRUN: 지금 어느 단계(seg 바닥 찾기, sam 테두리 다듬기)를 돌리는 중인지
    LITE: 한 번 꺼진 휴대폰은 다음부터 가벼운 방식(테두리 다듬기 끔, 작은 AI, 좌우평균 끔)으로 */
@@ -734,7 +739,7 @@ function chipSync(){
 }
 function chip(text,kind){
   $("chipText").textContent=text;
-  const c=$("chip");c.classList.toggle("busy",kind==="busy");c.classList.toggle("warn",kind==="warn");
+  const c=$("chip");c.classList.toggle("busy",kind==="busy");c.classList.toggle("warn",kind==="warn");c.classList.toggle("done",kind==="done");
   c.hidden=!text;
   chipSync();
 }
@@ -806,7 +811,9 @@ void main(){
     float sh=texture(uShade,uv).r*2.;
     float ao=texture(uAO,uv).r;
     /* 색을 알아볼 수 있게: 사진이 아주 어둡거나 밝아도 바닥 밝기가 원래 색의 일정 범위(uKeep) 밖으로 크게 안 벗어나게 부드럽게 묶음 */
-    vec3 mul=uExpo*mix(1.,sh*ao,uShadeAmt);
+    /* 바닥 고치기로 칠한 곳(마스크 초록 칸)은 물건 그림자, 접지 그림자 없이 주변 바닥과 같은 밝기로 덮음 */
+    float pf=clamp(texture(uMask,uv).g,0.,1.);
+    vec3 mul=uExpo*mix(1.,sh*mix(ao,1.,pf),uShadeAmt);
     float e=max(dot(mul,vec3(.2126,.7152,.0722)),1e-4);
     float kw=.07;
     float e2=uKeep.x+kw*log(1.+exp((e-uKeep.x)/kw));
@@ -998,14 +1005,17 @@ function setPhoto(img,skipLight){
   render();
 }
 function uploadMask(){upload("mask",S.maskCanvas,false);}
-function setMask(src){
+function setMask(src,keepPaint){
   const x=S.maskCtx;x.save();x.fillStyle="#000";x.fillRect(0,0,S.W,S.H);
-  x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";x.drawImage(src,0,0,S.W,S.H);x.restore();
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";x.drawImage(src,0,0,S.W,S.H);
+  /* 마스크 약속: 빨강 = 바닥, 초록 = 바닥 고치기로 칠한 곳 (AI 마스크는 빨강만 남김) */
+  if(!keepPaint){x.globalCompositeOperation="multiply";x.fillStyle="#f00";x.fillRect(0,0,S.W,S.H);}
+  x.restore();
   uploadMask();
 }
 function fallbackMask(){
   const x=S.maskCtx;x.fillStyle="#000";x.fillRect(0,0,S.W,S.H);
-  x.fillStyle="#fff";x.fillRect(0,Math.round(S.H*.5),S.W,S.H);uploadMask();
+  x.fillStyle="#f00";x.fillRect(0,Math.round(S.H*.5),S.W,S.H);uploadMask();
 }
 function shrink(src,w,h){
   let c=src,cw=src.width,ch=src.height;
@@ -1033,19 +1043,26 @@ function computeLighting(){
   const n=sw*shh,L=new Float32Array(n),M=new Float32Array(n),vals=[];
   for(let i=0;i<n;i++){
     L[i]=.2126*LIN[pd[i*4]]+.7152*LIN[pd[i*4+1]]+.0722*LIN[pd[i*4+2]];
-    if(md[i*4]>247){M[i]=1;vals.push(L[i]);}
+    /* 바닥 고치기로 칠한 곳(초록)은 원래 사진 밝기(물건, 그림자)를 안 씀. 주변 바닥 밝기 흐름이 이어지게 */
+    if(md[i*4]>247&&md[i*4+1]<128){M[i]=1;vals.push(L[i]);}
   }
-  if(vals.length<8)for(let i=0;i<n;i++)if(md[i*4]>127&&!M[i]){M[i]=1;vals.push(L[i]);}
+  if(vals.length<8)for(let i=0;i<n;i++)if(md[i*4]>127&&md[i*4+1]<128&&!M[i]){M[i]=1;vals.push(L[i]);}
   vals.sort((a,b)=>a-b);
   const floorMed=vals.length?Math.max(.003,vals[vals.length>>1]):0,med=floorMed||.2;
   const LM=new Float32Array(n);
   for(let i=0;i<n;i++)LM[i]=Math.max(med*.25,Math.min(med*2.5,L[i]))*M[i];
   let bLM=boxBlur(LM,sw,shh,2),bM=boxBlur(M,sw,shh,2);
   bLM=boxBlur(bLM,sw,shh,2);bM=boxBlur(bM,sw,shh,2);
+  /* 넓게 본 밝기 흐름 (창가 밝음, 안쪽 어두움 정도만): 바닥 고치기로 칠한 곳, 바닥 정보가 없는 곳은 이걸 씀
+     가까운 물건 그림자는 안 들어가서 칠한 곳이 주변과 같은 밝기로 고르게 덮임 */
+  const BR=Math.max(3,Math.round(sw/8));
+  let gLM=LM,gM=M;for(let k=0;k<3;k++){gLM=boxBlur(gLM,sw,shh,BR);gM=boxBlur(gM,sw,shh,BR);}
   const c=document.createElement("canvas");c.width=sw;c.height=shh;
   const x=c.getContext("2d"),id=x.createImageData(sw,shh);
   for(let i=0;i<n;i++){
-    let s=bM[i]>.02?(bLM[i]/bM[i])/med:1;
+    const g=gM[i]>.005?(gLM[i]/gM[i])/med:1;
+    let s=bM[i]>.02?(bLM[i]/bM[i])/med:g;
+    const pw=md[i*4+1]/255;if(pw>0)s=s+(g-s)*Math.min(1,pw*1.5);
     if(s>1)s=1+(s-1)*.45;
     s=Math.max(.3,Math.min(1.4,s));
     const v=Math.round(s/2*255);
@@ -1237,7 +1254,7 @@ function namedIds(model,names){
   const id2=(model&&model.config&&model.config.id2label)||{};
   return Object.keys(id2).filter(k=>names.has(String(id2[k]).trim().toLowerCase())).map(Number);
 }
-const SEM_NAMES={ceil:new Set(["ceiling"]),wall:new Set(["wall"]),door:new Set(["door","double door"])};
+const SEM_NAMES={ceil:new Set(["ceiling"]),wall:new Set(["wall"]),door:new Set(["door","double door"]),rug:new Set(["rug"])};
 /* AI 한 번 돌려서 칸마다 바닥일 확률 구하기 */
 async function runModel(seg,mw,mh,flip,ids,oids,sids){
   const ip=(seg.processor&&seg.processor.image_processor)||{};
@@ -1374,7 +1391,7 @@ async function detectFloor(tok){
     const img=x.getImageData(0,0,ww,wh);
     const prior=upsample(pr.p,pr.w,pr.h,ww,wh);
     const open=pr.o?upsample(pr.o,pr.w,pr.h,ww,wh):null;
-    let soft=prior,note="",block=null;
+    let soft=prior,note="",block=null,fillMap=null;
     const dbgM=(k,a)=>{if(window.__dbgMask)window.__dbgMask[k]={w:ww,h:wh,a:Uint8Array.from(a,v=>Math.round(Math.max(0,Math.min(1,v))*255))};};
     dbgM("prior",prior);
     if(window.__dbgMask&&pr.sem){for(const k in pr.sem)dbgM("sem_"+k,upsample(pr.sem[k],pr.w,pr.h,ww,wh));if(open)dbgM("open",open);}
@@ -1399,6 +1416,12 @@ async function detectFloor(tok){
         if(!live())return;
         soft=r.soft;dbgM("sam",soft);note+=" · "+r.info;
       }catch(e){console.warn("sam failed",e);note+=" · SAM 실패";}
+    }
+    /* 바닥으로 둘러싸인 구멍(러그, 매트, 작은 물건, 놓친 조각)은 새 바닥으로 덮음 (refine.js fillHoles) */
+    if(window.FloorRefine&&window.FloorRefine.fillHoles&&params.get("fill")!=="0"){
+      try{const rug=pr.sem&&pr.sem.rug?upsample(pr.sem.rug,pr.w,pr.h,ww,wh):null;
+        const r=window.FloorRefine.fillHoles(soft,ww,wh,prior,{block,rug});soft=r.soft;if(r.filled)fillMap=r.fmap;dbgM("fill",soft);if(r.filled)note+=" · 구멍 메움 "+(r.filled*100/soft.length).toFixed(1)+"퍼센트";}
+      catch(e){console.warn("fill failed",e);}
     }
     let area=0;
     const od=x.createImageData(ww,wh);
@@ -1427,7 +1450,16 @@ async function detectFloor(tok){
           if(params.get("debug")==="1")$("gpuNote").textContent="버전 "+VERSION+" · "+S.aiInfo;
         }catch(e){console.warn("upscale failed",e);}
       }
-      setMask(mc);applyAuto();chip("다른 색상도 눌러 보세요","");
+      setMask(mc);
+      /* 메운 구멍(물건, 러그 자리)은 바닥 고치기로 칠한 곳처럼 초록 칸에 표시해서 원래 물건 그림자가 안 비치게 */
+      if(fillMap){
+        const fc=document.createElement("canvas");fc.width=ww;fc.height=wh;
+        const fx=fc.getContext("2d"),fd=fx.createImageData(ww,wh);
+        for(let i=0;i<fillMap.length;i++){fd.data[i*4+1]=fillMap[i]?255:0;fd.data[i*4+3]=255;}
+        fx.putImageData(fd,0,0);
+        const mx=S.maskCtx;mx.save();mx.globalCompositeOperation="lighter";mx.imageSmoothingEnabled=true;mx.drawImage(fc,0,0,S.W,S.H);mx.restore();uploadMask();
+      }
+      applyAuto();chip(DONE_MSG,"done");
     }
     histSave(true);
   }catch(e){
@@ -1779,7 +1811,7 @@ view.addEventListener("webglcontextrestored",()=>{
     if(S.shadeCanvas)upload("shade",S.shadeCanvas,false);
     if(S.aoCanvas)upload("ao",S.aoCanvas,false);
     if(S.tileLayers)uploadTileLayers(S.tileLayers);
-    render();chip("다른 색상도 눌러 보세요","");
+    render();chip(DONE_MSG,"done");
   }catch(err){console.error(err);chip("화면을 다시 켜지 못했어요. 새로 고침해 주세요","warn");}
 });
 
@@ -1898,7 +1930,7 @@ function histSave(withMask){
     const m=histList.find(x=>x.id===id);if(!m)return;
     const mask=mc?await packCanvas(mc,"image/png"):null;
     if(!histList.includes(m))return;
-    const meta=Object.assign({},m,{params,hasMask:m.hasMask||!!mask});
+    const meta=Object.assign({},m,{params,hasMask:m.hasMask||!!mask},mask?{paintG:1}:{});
     await histTx("readwrite",tx=>{tx.objectStore("meta").put(meta,id);if(mask)tx.objectStore("mask").put(mask,id);});
     Object.assign(m,meta);
   });
@@ -1951,9 +1983,10 @@ async function histRestore(id){
     setPhoto(p.img,true);S.histId=id;histMark();
     S.fov=n0(m.fov);S.lensInfo=String(m.lens||"");
     if(mk){
-      setMask(mk.img);
+      /* 2026.11.30 이후 저장분은 초록 칸(바닥 고치기로 칠한 곳)을 그대로 살림 */
+      setMask(mk.img,m.paintG===1);
       if(!histApplyParams(m.params))applyAuto();
-      chip("다른 색상도 눌러 보세요","");
+      chip(DONE_MSG,"done");
     }else if(params.get("noai")==="1"){fallbackMask();applyAuto();chip("범위를 직접 칠해 주세요","warn");histSave(true);}
     else queueDetect(tok);
   }catch(e){
@@ -2450,7 +2483,7 @@ async function start(){
 window.__sim={S,setMask:src=>{setMask(src);applyAuto();},render,draw,selectProduct,homography,focal,
   cct:{rgb:cctRGB,est:rgbCCT,set:k=>{S.cctSet=k;updateWB();render();}},lens:applyLens,calibrate:()=>{calibrateScale();render();return S.camH;},
   hist:{list:()=>histList.map(m=>({id:m.id,t:m.t,hasMask:m.hasMask,params:m.params})),restore:histRestore,del:histDelete,idle:()=>histQ,detect:()=>detectQ},samAllowed,liteMode};
-if(params.get("debug")==="1")window.__sim.dbg={ensureModel,floorPrior,floorPriorPipeline,upsample,modelSize};
+if(params.get("debug")==="1")window.__sim.dbg={relight:()=>{uploadMask();computeLighting();render();},ensureModel,floorPrior,floorPriorPipeline,upsample,modelSize};
 start();
 })();
 </script>

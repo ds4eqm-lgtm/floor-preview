@@ -508,7 +508,63 @@
     return out;
   }
 
-  const api = { refine, guided, boxMean, label, upscale };
+  /* 바닥 구멍 메우기 (2026.11.30)
+     바닥으로 둘러싸인 바닥 아닌 덩어리(러그, 매트, 장난감, 반려동물, 빛 반사, AI가 놓친 조각)는 새 바닥으로 덮음
+     조건: 위, 왼쪽, 오른쪽 사진 테두리에 안 닿고 (아래 테두리는 바닥 쪽으로 봄), 둘레의 바닥 접촉 비율이 높고, 크기가 너무 크지 않을 것
+     AI가 바닥일 수도 있다고 본 곳(prior 평균이 높음)은 더 큰 덩어리까지 메움
+     벽, 소파, 침대처럼 벽이나 테두리에 이어진 큰 물건은 그대로 둠 */
+  function fillHoles(soft, w, h, prior, opt) {
+    opt = opt || {};
+    const N = w * h, out = Float32Array.from(soft), lab = new Int32Array(N).fill(-1), fmap = new Uint8Array(N);
+    let floorN = 0;
+    for (let i = 0; i < N; i++) if (soft[i] >= 0.5) floorN++;
+    if (floorN < N * 0.02) return { soft: out, filled: 0, comps: 0, fmap };
+    const q = new Int32Array(N);
+    const smallA = (opt.small || 0.045) * N, bigA = Math.min((opt.big || 0.22) * N, floorN * 0.5);
+    let filled = 0, comps = 0;
+    for (let s0 = 0; s0 < N; s0++) {
+      if (soft[s0] >= 0.5 || lab[s0] >= 0) continue;
+      let qh = 0, qt = 0; q[qt++] = s0; lab[s0] = s0;
+      let area = 0, tlr = false, top = false, fl = 0, bot = 0, lr = 0, ps = 0, bl = 0, rs = 0;
+      while (qh < qt) {
+        const i = q[qh++], x = i % w, y = (i / w) | 0; area++;
+        ps += prior ? prior[i] : 0;
+        rs += opt.rug ? opt.rug[i] : 0;
+        if (opt.block && opt.block[i]) bl++;
+        if (y === 0 || x === 0 || x === w - 1) tlr = true;
+        if (y === 0) top = true;
+        if (x === 0 || x === w - 1) lr++;
+        if (y === h - 1) bot++;
+        const nb = [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, y > 0 ? i - w : -1, y < h - 1 ? i + w : -1];
+        for (const j of nb) {
+          if (j < 0) continue;
+          if (soft[j] >= 0.5) { fl++; continue; }
+          if (lab[j] < 0) { lab[j] = s0; q[qt++] = j; }
+        }
+      }
+      comps++;
+      /* 러그, 매트: AI가 러그로 본 덩어리는 사진 옆, 아래 테두리에 걸쳐도 크게 덮음 (위 테두리에 닿거나 바닥 접촉이 적으면 그대로) */
+      const mr = area ? rs / area : 0;
+      if (mr >= 0.3 && !top && bl <= area * 0.3 && fl >= (fl + lr + bot) * 0.3 && area <= bigA) {
+        for (let k = 0; k < qt; k++) { out[q[k]] = 1; fmap[q[k]] = 1; }
+        filled += area; continue;
+      }
+      if (tlr) continue;
+      const contact = (fl + bot) > 0 ? 1 : 0;   /* 위, 좌, 우 테두리에 안 닿으면 둘레는 바닥 또는 아래 테두리뿐 */
+      if (!contact) continue;
+      if (bl > area * 0.3) continue;            /* 걸레받이 자르기, 어두운 다리 빼기로 일부러 뺀 곳은 그대로 */
+      const mp = area ? ps / area : 0;
+      const lim = mp >= 0.2 ? bigA : smallA;
+      if (area > lim) continue;
+      /* 아래 테두리에 많이 걸친 덩어리(앞쪽 가구일 수 있음)는 작은 것만 */
+      if (bot > 0 && area > smallA && mp < 0.2) continue;
+      for (let k = 0; k < qt; k++) { out[q[k]] = 1; fmap[q[k]] = 1; }
+      filled += area;
+    }
+    return { soft: out, filled, comps, fmap };
+  }
+
+  const api = { refine, guided, boxMean, label, upscale, fillHoles };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.FloorRefine = api;
 })(typeof window !== "undefined" ? window : this);
