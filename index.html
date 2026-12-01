@@ -694,7 +694,7 @@ const FLOORISH=new Set(["floor","flooring"]);
 /* 창문, 문, 바깥 풍경: 이 둘레에 떨어져 있는 바닥 조각은 베란다나 창밖으로 봄 */
 const OPENING=new Set(["windowpane","door","screen door","curtain","blind","railing","bannister","fence","sky","building","skyscraper","house","tree","mountain","hill","palm"]);
 const HEIC_URL="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js";
-const VERSION="2026.12.01g";
+const VERSION="2026.12.01h";
 const bust=u=>u+(u.indexOf("?")<0?"?":"&")+"v="+VERSION;
 const PICK_KEY="floorPickAt";
 /* 바닥을 다 깐 뒤 사진 위 안내 */
@@ -2343,15 +2343,15 @@ function calcRun(){
   for(const id in CALC.sticker)$(id).textContent=box>0?Math.floor(box*CALC.sticker[id]+1e-9)+1:0;
 }
 /* 하프키트: 600 × 600 타일 4장 = 1.44m² 를 1박스로 봄 (면적 ÷ 1.44 올림)
-   리무벌 스티커 600: 1박스에 16개 사용, 스티커 1장에 28개 → 박스 수 × 16 ÷ 28 올림 */
-const HALF={m2:1.44,perBox:16,perSheet:28};
+   리무벌 스티커 600: 박스 수 × 0.65 올림 (대표님이 준 계산식) */
+const HALF={m2:1.44,stk:0.65};
 function halfRun(){
   if(!$("hRooms").children.length)return;
   const a=roomsArea($("hRooms"),"hAreaL","hPyL");
   $("hArea").textContent=a.toFixed(2);$("hPy").textContent=(a/CALC.py).toFixed(2);
   const box=a>0?Math.ceil(a/HALF.m2-1e-9):0;
   $("hBox").textContent=box;
-  $("hS600").textContent=box>0?Math.ceil(box*HALF.perBox/HALF.perSheet-1e-9):0;
+  $("hS600").textContent=box>0?Math.ceil(box*HALF.stk-1e-9):0;
 }
 const calcRooms=makeRooms("cRooms","cAdd",calcRun),halfRooms=makeRooms("hRooms","hAdd",halfRun);
 $("cReset").onclick=()=>calcRooms.reset();
