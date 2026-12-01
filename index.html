@@ -218,7 +218,24 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
 .cstk-r span small{display:block;font-size:11.5px;font-weight:700;color:var(--ink)}
 .cstk-r b{font-size:13px;font-weight:400;white-space:nowrap}
 .cstk-r em{font-style:normal;font-family:"PretendardB",var(--font);font-size:23px;font-weight:700;font-variant-numeric:tabular-nums;margin-right:2px;letter-spacing:-.02em}
-.cnote{margin:14px 0 0;text-align:center;font-size:12px;line-height:1.45;color:var(--sub,var(--muted));word-break:keep-all}
+/* 하프타일용 계산기: 오렌지 색, 일반 계산기 대신 아래에서 올라옴 */
+.half-go{display:flex;justify-content:flex-end;margin-top:12px}
+.half-btn{min-height:0;height:36px;display:inline-flex;align-items:center;gap:4px;padding:0 10px 0 14px;border:0;border-radius:999px;background:#ff7a2f;color:#fff;font:inherit;font-family:"PretendardB",var(--font);font-size:13.5px;font-weight:700;letter-spacing:-.01em;box-shadow:0 2px 8px rgba(255,122,47,.28);-webkit-tap-highlight-color:transparent}
+.half-btn svg{width:15px;height:15px}
+.half-btn:active{filter:brightness(.94)}
+.half-btn.back{background:#1f3453;box-shadow:0 2px 8px rgba(31,52,83,.22)}
+#halfPanel{display:none;--accent:#ff7a2f;--accent-ink:#fff;--accent-soft:#fff1e7;--navy:#ff7a2f;--title:#3a2412;--line:#f6d9c6}
+:root[data-theme="dark"] #halfPanel{--accent-soft:#3a2a20;--title:#ffb27f;--line:#4a372b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #halfPanel{--accent-soft:#3a2a20;--title:#ffb27f;--line:#4a372b}}
+#halfPanel .calc-top .label{color:#ff7a2f}
+.half-sub{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:var(--accent-soft);font-size:12.5px;color:var(--ink);word-break:keep-all}
+.half-sub b{font-family:"PretendardB",var(--font);font-weight:700;color:#ff7a2f;margin-right:4px}
+#halfPanel .cstk-row.one{grid-template-columns:minmax(0,1fr);max-width:220px;margin:0 auto}
+#halfPanel .room-h b{color:#ff7a2f}
+@keyframes halfUp{from{transform:translateY(40px);opacity:0}}
+@media (prefers-reduced-motion:reduce){#halfPanel{animation:none!important}}
+@media (min-width:900px){body.halfon #calcPanel{display:none}body.halfon #halfPanel{display:block;animation:halfUp .25s ease-out}}
+.cnote{margin:14px 0 0;text-align:center;font-size:12px;line-height:1.45;color:var(--sub,var(--muted));word-break:keep-all;text-wrap:balance}
 /* 폰 앱 화면: 사진 위 제품 이름표, 아래 아이콘 줄, 아이콘을 누르면 아래에서 올라오는 창 (컴퓨터에선 안 보임) */
 .ppill,.fstrip,.dock,.sheet-head,.recent-empty,.stagebtns,#upSave,.zoombar .zf{display:none}
 .zoombar .zf .i-off{display:none}
@@ -291,7 +308,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
   .side>.dock{display:grid!important}
   body[data-sheet] .side>.dock{display:none!important}
   body[data-sheet] .side>#sheetHead{display:flex!important}
-  body[data-sheet="color"] .side>#colorPanel,body[data-sheet="light"] .side>#ctPanel,body[data-sheet="calc"] .side>#calcPanel,body[data-sheet="brush"] .side>#brushPanel{display:block!important}
+  body[data-sheet="color"] .side>#colorPanel,body[data-sheet="light"] .side>#ctPanel,body[data-sheet="calc"] .side>#calcPanel,body[data-sheet="half"] .side>#halfPanel,body[data-sheet="brush"] .side>#brushPanel{display:block!important}
   body[data-sheet="color"] .side>#info{display:flex!important}
   /* 판매 주소가 없으면 이름은 사진 위 이름표로 충분해서 창에선 뺌 */
   body[data-sheet="color"] .side>#info.nolink{display:none!important}
@@ -308,15 +325,17 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
   .sheet-x svg{width:16px;height:16px}
   .side>.panel{border:0;padding:0;background:none;border-radius:0}
   .side>.panel>p.label,.side .ct-head .label,.side .calc-top .label{display:none}
-  .side>#calcPanel{position:relative}
+  .side>#calcPanel,.side>#halfPanel{position:relative}
+  body[data-sheet="half"] .side>#halfPanel{animation:halfUp .25s ease-out}
+  body[data-sheet="half"] .sheet-head b{color:#ff7a2f}
   .side .calc-top{position:absolute;right:0;top:-6px;margin:0;z-index:1}
-  body[data-sheet="calc"] header{display:none}
+  body[data-sheet="calc"] header,body[data-sheet="half"] header{display:none}
   /* 타일계산기: 방 사진은 숨기고 계산기가 화면 전체를 씀 (키보드가 올라와도 칸이 밀리지 않게) */
-  body[data-sheet="calc"] .layout>section{display:none}
-  body[data-sheet="calc"] .side{flex:1 1 auto;max-height:none;margin-top:0;border-radius:0;box-shadow:none;animation:none;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
-  body[data-sheet="calc"] .side .sheet-head .grab{display:none}
+  body[data-sheet="calc"] .layout>section,body[data-sheet="half"] .layout>section{display:none}
+  body[data-sheet="calc"] .side,body[data-sheet="half"] .side{flex:1 1 auto;max-height:none;margin-top:0;border-radius:0;box-shadow:none;animation:none;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+  body[data-sheet="calc"] .side .sheet-head .grab,body[data-sheet="half"] .side .sheet-head .grab{display:none}
   /* 초기화는 공간1 지우기 버튼과 겹치지 않게 공간 목록 위 오른쪽 한 줄로 */
-  body[data-sheet="calc"] .side .calc-top{position:static;justify-content:flex-end;margin:-2px 0 4px}
+  body[data-sheet="calc"] .side .calc-top,body[data-sheet="half"] .side .calc-top{position:static;justify-content:flex-end;margin:-2px 0 4px}
   .side>#info{border-top:1px solid var(--line);padding-top:10px}
   .side>#info .name{font-size:15px}.side>#info .spec{font-size:12.5px}
   .side>#info .btn{min-height:40px;padding:8px 14px;font-size:13.5px}
@@ -598,6 +617,27 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
           </div>
         </div>
         <p class="cnote">같은 컬러 기준이에요. 컬러가 다르면 수량이 달라질 수 있어요</p>
+        <div class="half-go"><button type="button" class="half-btn" id="halfOpen">하프타일용 계산기<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
+      </div>
+
+      <!-- 하프키트(600 × 600, 1박스 4장) 전용 계산기: 오렌지 색 -->
+      <div class="panel calc half" id="halfPanel">
+        <div class="calc-top"><p class="label">하프타일용 계산기</p><button type="button" class="linkbtn" id="hReset">초기화</button></div>
+        <p class="half-sub"><b>하프키트</b> 600 × 600 · 1박스 4장 (1.44m², 약 0.44평)</p>
+        <div class="rooms" id="hRooms"></div>
+        <button type="button" class="room-add" id="hAdd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>공간 추가</button>
+        <div class="calc-out" aria-live="polite">
+          <div class="carea"><div><span id="hAreaL">면적</span><b><em id="hArea">0.00</em> m²</b></div><i aria-hidden="true">=</i><div><span id="hPyL">평수</span><b><em id="hPy">0.00</em> 평</b></div></div>
+          <div class="cbox"><span>하프키트 수량</span><b><em id="hBox">0</em> BOX</b></div>
+        </div>
+        <div class="cstk" aria-live="polite">
+          <p class="cstk-h">리무벌 스티커 구매 수량</p>
+          <div class="cstk-row one">
+            <div class="cstk-r"><span>리무벌 스티커<small>600</small></span><b><em id="hS600">0</em> 장</b></div>
+          </div>
+        </div>
+        <p class="cnote">하프키트 1박스에 리무벌 스티커 16개를 써요. 스티커 1장에 28개가 들어 있어요</p>
+        <div class="half-go"><button type="button" class="half-btn back" id="halfBack">일반 타일 계산기<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
       </div>
 
       <div class="panel" id="ctPanel">
@@ -654,7 +694,7 @@ const FLOORISH=new Set(["floor","flooring"]);
 /* 창문, 문, 바깥 풍경: 이 둘레에 떨어져 있는 바닥 조각은 베란다나 창밖으로 봄 */
 const OPENING=new Set(["windowpane","door","screen door","curtain","blind","railing","bannister","fence","sky","building","skyscraper","house","tree","mountain","hill","palm"]);
 const HEIC_URL="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js";
-const VERSION="2026.12.01c";
+const VERSION="2026.12.01d";
 const bust=u=>u+(u.indexOf("?")<0?"?":"&")+"v="+VERSION;
 const PICK_KEY="floorPickAt";
 /* 바닥을 다 깐 뒤 사진 위 안내 */
@@ -2257,57 +2297,85 @@ function roomRow(n){
     '<label><span class="t">세로 길이</span><span class="f"><input class="rh" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="세로"><span class="u">m</span></span></label></div>';
   return d;
 }
-function roomsRenumber(){
-  const rs=[...$("cRooms").children];
-  rs.forEach((r,i)=>{const nm="Room "+(i+1);r.querySelector(".room-h b").textContent=nm;
-    r.querySelector(".rw").setAttribute("aria-label",nm+" 가로 길이");r.querySelector(".rh").setAttribute("aria-label",nm+" 세로 길이");
-    const x=r.querySelector(".room-x");x.setAttribute("aria-label",nm+" 지우기");x.hidden=rs.length<2;});
-  const ins=[...$("cRooms").querySelectorAll("input")];ins.forEach((el,i)=>el.setAttribute("enterkeyhint",i===ins.length-1?"done":"next"));
-  $("cAdd").hidden=rs.length>=ROOM_MAX;
+/* 공간 목록 하나를 계산기에 붙임 (일반 계산기, 하프 계산기가 같이 씀) */
+function makeRooms(boxId,addId,run){
+  const box=$(boxId),add=$(addId);
+  const renum=()=>{
+    const rs=[...box.children];
+    rs.forEach((r,i)=>{const nm="Room "+(i+1);r.querySelector(".room-h b").textContent=nm;
+      r.querySelector(".rw").setAttribute("aria-label",nm+" 가로 길이");r.querySelector(".rh").setAttribute("aria-label",nm+" 세로 길이");
+      const x=r.querySelector(".room-x");x.setAttribute("aria-label",nm+" 지우기");x.hidden=rs.length<2;});
+    const ins=[...box.querySelectorAll("input")];ins.forEach((el,i)=>el.setAttribute("enterkeyhint",i===ins.length-1?"done":"next"));
+    add.hidden=rs.length>=ROOM_MAX;
+  };
+  const addRoom=focus=>{
+    const r=roomRow();box.append(r);renum();run();
+    if(focus){const el=r.querySelector(".rw");try{el.focus({preventScroll:true});}catch(e){el.focus();}try{r.scrollIntoView({block:"nearest",behavior:"smooth"});}catch(e){}}
+  };
+  box.addEventListener("input",e=>{const el=e.target;if(el.tagName!=="INPUT")return;
+    const v=el.value.replace(/,/g,".").replace(/[^0-9.]/g,"").replace(/(\..*)\./g,"$1");if(v!==el.value)el.value=v;run();});
+  /* 엔터: 다음 칸으로, 마지막 칸이면 키보드 내림 */
+  box.addEventListener("keydown",e=>{const el=e.target;if(el.tagName!=="INPUT"||e.key!=="Enter")return;e.preventDefault();
+    const ins=[...box.querySelectorAll("input")],i=ins.indexOf(el);if(i>=0&&i<ins.length-1)ins[i+1].focus();else el.blur();});
+  /* 키보드가 내려가면 아이폰이 밀어 올린 화면을 제자리로 */
+  box.addEventListener("focusout",()=>setTimeout(()=>{const ae=document.activeElement;if(ae&&ae.closest&&ae.closest("#calcPanel,#halfPanel")&&ae.tagName==="INPUT")return;try{window.scrollTo(0,0);}catch(e){}setAppH();},250));
+  box.addEventListener("click",e=>{const x=e.target.closest(".room-x");if(!x)return;const r=x.closest(".room");
+    if(box.children.length>1){r.remove();renum();run();}});
+  add.onclick=()=>addRoom(true);
+  addRoom(false);
+  return {box,reset:()=>{box.textContent="";addRoom(false);}};
 }
-function roomAdd(focus){
-  const r=roomRow();$("cRooms").append(r);roomsRenumber();calcRun();
-  if(focus){const el=r.querySelector(".rw");try{el.focus({preventScroll:true});}catch(e){el.focus();}try{r.scrollIntoView({block:"nearest",behavior:"smooth"});}catch(e){}}
+/* 공간마다 면적을 적고 전체 면적을 돌려줌 */
+function roomsArea(box,aL,pL){
+  let a=0;const rs=[...box.children];
+  for(const r of rs){const ra=calcNum(r.querySelector(".rw").value)*calcNum(r.querySelector(".rh").value);a+=ra;
+    r.querySelector(".ra").textContent=ra.toFixed(2)+" m² · "+(ra/CALC.py).toFixed(2)+"평";}
+  const many=rs.length>1;$(aL).textContent=many?"전체 면적":"면적";$(pL).textContent=many?"전체 평수":"평수";
+  return a;
 }
 function calcNum(v){const x=parseFloat(String(v).replace(/,/g,".").replace(/[^0-9.]/g,""));return isFinite(x)&&x>0?x:0;}
 function calcRun(){
-  let a=0;const rs=[...$("cRooms").children];
-  for(const r of rs){const ra=calcNum(r.querySelector(".rw").value)*calcNum(r.querySelector(".rh").value);a+=ra;
-    r.querySelector(".ra").textContent=ra.toFixed(2)+" m² · "+(ra/CALC.py).toFixed(2)+"평";}
-  const many=rs.length>1;$("cAreaL").textContent=many?"전체 면적":"면적";$("cPyL").textContent=many?"전체 평수":"평수";
-  const py=a/CALC.py;
+  if(!$("cRooms").children.length)return;
+  const a=roomsArea($("cRooms"),"cAreaL","cPyL"),py=a/CALC.py;
   $("cArea").textContent=a.toFixed(2);$("cPy").textContent=py.toFixed(2);
   const box=a>0?Math.ceil(py-1e-9):0;
   $("cBox").textContent=box;
   for(const id in CALC.sticker)$(id).textContent=box>0?Math.floor(box*CALC.sticker[id]+1e-9)+1:0;
 }
-{
-  const box=$("cRooms");
-  box.addEventListener("input",e=>{const el=e.target;if(el.tagName!=="INPUT")return;
-    const v=el.value.replace(/,/g,".").replace(/[^0-9.]/g,"").replace(/(\..*)\./g,"$1");if(v!==el.value)el.value=v;calcRun();});
-  /* 엔터: 다음 칸으로, 마지막 칸이면 키보드 내림 */
-  box.addEventListener("keydown",e=>{const el=e.target;if(el.tagName!=="INPUT"||e.key!=="Enter")return;e.preventDefault();
-    const ins=[...box.querySelectorAll("input")],i=ins.indexOf(el);if(i>=0&&i<ins.length-1)ins[i+1].focus();else el.blur();});
-  /* 키보드가 내려가면 아이폰이 밀어 올린 화면을 제자리로 */
-  box.addEventListener("focusout",()=>setTimeout(()=>{const ae=document.activeElement;if(ae&&ae.closest&&ae.closest("#calcPanel")&&ae.tagName==="INPUT")return;try{window.scrollTo(0,0);}catch(e){}setAppH();},250));
-  box.addEventListener("click",e=>{const x=e.target.closest(".room-x");if(!x)return;const r=x.closest(".room");
-    if(box.children.length>1){r.remove();roomsRenumber();calcRun();}});
-  $("cAdd").onclick=()=>roomAdd(true);
-  roomAdd(false);
+/* 하프키트: 600 × 600 타일 4장 = 1.44m² 를 1박스로 봄 (면적 ÷ 1.44 올림)
+   리무벌 스티커 600: 1박스에 16개 사용, 스티커 1장에 28개 → 박스 수 × 16 ÷ 28 올림 */
+const HALF={m2:1.44,perBox:16,perSheet:28};
+function halfRun(){
+  if(!$("hRooms").children.length)return;
+  const a=roomsArea($("hRooms"),"hAreaL","hPyL");
+  $("hArea").textContent=a.toFixed(2);$("hPy").textContent=(a/CALC.py).toFixed(2);
+  const box=a>0?Math.ceil(a/HALF.m2-1e-9):0;
+  $("hBox").textContent=box;
+  $("hS600").textContent=box>0?Math.ceil(box*HALF.perBox/HALF.perSheet-1e-9):0;
 }
-$("cReset").onclick=()=>{$("cRooms").textContent="";roomAdd(false);};
-calcRun();
+const calcRooms=makeRooms("cRooms","cAdd",calcRun),halfRooms=makeRooms("hRooms","hAdd",halfRun);
+$("cReset").onclick=()=>calcRooms.reset();
+$("hReset").onclick=()=>halfRooms.reset();
+calcRun();halfRun();
+/* 하프타일용 계산기 열기, 일반 계산기로 돌아가기 */
+function setHalf(on){
+  if(MOB.matches){openSheet(on?"half":"calc");$("side").scrollTop=0;return;}
+  document.body.classList.toggle("halfon",on);
+  const el=$(on?"halfPanel":"calcPanel");try{el.scrollIntoView({block:"nearest",behavior:"smooth"});}catch(e){}
+}
+$("halfOpen").onclick=()=>setHalf(true);
+$("halfBack").onclick=()=>setHalf(false);
 
 /* ---------- 폰 화면: 앱처럼 아이콘을 누르면 아래에서 창이 올라옴 ---------- */
 const MOB=window.matchMedia?matchMedia("(max-width:899px)"):{matches:false,addEventListener(){}};
-const SHEET_TITLE={color:"색상 고르기",light:"조명 색온도",brush:"바닥 범위 고치기",recent:"최근 올린 사진",calc:"타일 계산기"};
+const SHEET_TITLE={color:"색상 고르기",light:"조명 색온도",brush:"바닥 범위 고치기",recent:"최근 올린 사진",calc:"타일 계산기",half:"하프타일용 계산기"};
 let sheetPushed=false,skipPop=0;
 /* 폰 브라우저 실제 보이는 높이 (주소창 빼고) */
 let appH=0;
 function setAppH(){
   const h=window.innerHeight,ae=document.activeElement;
   /* 계산기 칸에 숫자를 넣는 중(키보드가 떠 있음)에는 화면 높이를 줄이지 않음. 줄이면 칸이 위로 밀려 올라가 안 보임 */
-  if(appH&&h<appH&&ae&&ae.closest&&ae.closest("#calcPanel")&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName))return;
+  if(appH&&h<appH&&ae&&ae.closest&&ae.closest("#calcPanel,#halfPanel")&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName))return;
   appH=h;document.documentElement.style.setProperty("--app-h",h+"px");
 }
 function openSheet(k){
