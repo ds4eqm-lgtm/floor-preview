@@ -639,5 +639,5 @@ window.PRODUCTS = [
 // 상단 가게 이름과 저장 사진 귀퉁이에 들어가는 문구
 window.SHOP = {
   name: "새로고침",
-  tagline: "DECOTILE-PLAN"
+  tagline: "구매 가이드"
 };
