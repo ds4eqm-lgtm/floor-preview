@@ -230,7 +230,8 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
 #halfPanel .calc-top .label{color:#ff7a2f}
 .half-sub{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:var(--accent-soft);font-size:12.5px;color:var(--ink);word-break:keep-all}
 .half-sub b{font-family:"PretendardB",var(--font);font-weight:700;color:#ff7a2f;margin-right:4px}
-#halfPanel .cstk-row.one{grid-template-columns:minmax(0,1fr);max-width:220px;margin:0 auto}
+#halfPanel .cstk-row.one{display:flex;justify-content:center}
+#halfPanel .cstk-row.one .cstk-r{padding:9px 20px}
 #halfPanel .room-h b{color:#ff7a2f}
 @keyframes halfUp{from{transform:translateY(40px);opacity:0}}
 @media (prefers-reduced-motion:reduce){#halfPanel{animation:none!important}}
@@ -694,7 +695,7 @@ const FLOORISH=new Set(["floor","flooring"]);
 /* 창문, 문, 바깥 풍경: 이 둘레에 떨어져 있는 바닥 조각은 베란다나 창밖으로 봄 */
 const OPENING=new Set(["windowpane","door","screen door","curtain","blind","railing","bannister","fence","sky","building","skyscraper","house","tree","mountain","hill","palm"]);
 const HEIC_URL="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js";
-const VERSION="2026.12.01e";
+const VERSION="2026.12.01f";
 const bust=u=>u+(u.indexOf("?")<0?"?":"&")+"v="+VERSION;
 const PICK_KEY="floorPickAt";
 /* 바닥을 다 깐 뒤 사진 위 안내 */
