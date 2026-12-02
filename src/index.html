@@ -693,6 +693,14 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
 if(h===""||h==="localhost"||h==="127.0.0.1"||/(^|\.)serogochimguide\.com$/.test(h)||/\.github\.io$/.test(h))return;
 document.documentElement.innerHTML='<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>\uad6c\ub9e4 \uac00\uc774\ub4dc</title></head><body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#1f3453;color:#fff;font-family:system-ui,-apple-system,sans-serif;text-align:center;padding:24px;box-sizing:border-box"><div><div style="font-size:20px;font-weight:700;letter-spacing:-.02em">\ubb34\ub2e8 \ubcf5\uc81c\ub97c \uae08\ud569\ub2c8\ub2e4</div><div style="margin-top:14px;font-size:14px;line-height:1.75;opacity:.85">\uc8fc\uc2dd\ud68c\uc0ac \uc0c8\ub85c\uace0\uce68 \u00b7 \uad6c\ub9e4 \uac00\uc774\ub4dc<br>\uc774 \ud398\uc774\uc9c0\ub294 \uacf5\uc2dd \uc8fc\uc18c\uc5d0\uc11c\ub9cc \uc774\uc6a9\ud560 \uc218 \uc788\uc2b5\ub2c8\ub2e4.<br>www.serogochimguide.com</div></div></body>';
 throw new Error("locked");}());
+/* F12, 우클릭, 소스보기(Ctrl+U), 저장(Ctrl+S) 막기.
+   약한 보호라서 숙련자는 브라우저 메뉴로 우회 가능. 복사/붙여넣기(Ctrl+C,V)와 입력은 안 막음. */
+(function(){
+document.addEventListener("contextmenu",function(e){e.preventDefault();},{capture:true});
+document.addEventListener("keydown",function(e){var k=(e.key||"").toUpperCase();
+ if((e.key==="F12")||((e.ctrlKey||e.metaKey)&&e.shiftKey&&(k==="I"||k==="J"||k==="C"))||((e.ctrlKey||e.metaKey)&&(k==="U"||k==="S"))){
+  e.preventDefault();e.stopPropagation();return false;}},{capture:true});
+})();
 const $=id=>document.getElementById(id);
 const PRODUCTS=window.PRODUCTS||[];
 const SHOP=window.SHOP||{name:"",tagline:""};
@@ -705,7 +713,7 @@ const FLOORISH=new Set(["floor","flooring"]);
 /* 창문, 문, 바깥 풍경: 이 둘레에 떨어져 있는 바닥 조각은 베란다나 창밖으로 봄 */
 const OPENING=new Set(["windowpane","door","screen door","curtain","blind","railing","bannister","fence","sky","building","skyscraper","house","tree","mountain","hill","palm"]);
 const HEIC_URL="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js";
-const VERSION="2026.12.02b";
+const VERSION="2026.12.02c";
 const bust=u=>u+(u.indexOf("?")<0?"?":"&")+"v="+VERSION;
 const PICK_KEY="floorPickAt";
 /* 바닥을 다 깐 뒤 사진 위 안내 */
