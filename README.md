@@ -233,3 +233,6 @@ NPW10072(헤링본), NPW10042(헤링본). 받은 헤링본 그림이 가장자�
 ## 2026.12.02a
 - 구글 애널리틱스 방문자 통계 추가 (속성: 구매 가이드, 측정 ID G-J1E64YJ69D)
 - serogochimguide.com, github.io 주소에서만 켜짐. localhost 와 ?debug=1 테스트는 집계 안 함
+
+## 2026.12.02b
+- 도메인 잠금 추가. serogochimguide.com, github.io, localhost 외의 주소에서 열면 앱이 안 뜨고 "무단 복제를 금합니다" 안내만 표시. 주소 변경 시 src/index.html 의 허용 목록에 추가해야 함
