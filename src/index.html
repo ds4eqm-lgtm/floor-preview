@@ -738,7 +738,7 @@ const FLOORISH=new Set(["floor","flooring"]);
 /* 창문, 문, 바깥 풍경: 이 둘레에 떨어져 있는 바닥 조각은 베란다나 창밖으로 봄 */
 const OPENING=new Set(["windowpane","door","screen door","curtain","blind","railing","bannister","fence","sky","building","skyscraper","house","tree","mountain","hill","palm"]);
 const HEIC_URL="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js";
-const VERSION="2026.12.02d";
+const VERSION="2026.12.02e";
 const bust=u=>u+(u.indexOf("?")<0?"?":"&")+"v="+VERSION;
 const PICK_KEY="floorPickAt";
 /* 바닥을 다 깐 뒤 사진 위 안내 */
@@ -2625,9 +2625,9 @@ start();
   var force=/[?&]tut=1/.test(location.search);
   try{if(!force&&localStorage.getItem("tutSeen"))return;}catch(e){}
   var STEPS=[
-    {sel:'label[for="fileCam"]',step:"1단계",ttl:"방 사진 올리기",dsc:"사진촬영이나 앨범에서 방 사진을 올리면 바닥에 타일이 깔려요."},
-    {sel:'.dock .app[data-act="brush"]',step:"2단계",ttl:"바닥 고치기",dsc:"타일이 덜 깔린 곳은 바닥고치기로 칠해서 채워요."},
-    {sel:'.dock .app[data-act="color"]',step:"3단계",ttl:"색상 고르기",dsc:"컬러옵션에서 원하는 색을 골라 바닥을 바꿔 봐요."}
+    {sel:'label[for="fileCam"]',step:"1단계",ttl:"방 사진 올리기",dsc:"사진촬영 또는 앨범 업로드로 사진을 올리면 바닥에 타일이 깔려요."},
+    {sel:'.dock .app[data-act="brush"]',step:"2단계",ttl:"바닥 고치기",dsc:"타일이 덜 깔린 곳은 바닥고치기 기능으로 칠해서 채워요."},
+    {sel:'.dock .app[data-act="color"]',step:"3단계",ttl:"색상 고르기",dsc:"컬러옵션에서 원하는 색을 골라 바닥 변경, 비교 해보세요."}
   ];
   var i=0,root,hole,ring,hand,hit,card,elStep,elTtl,elDsc,dots,btn;
   function build(){
