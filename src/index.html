@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>구매 가이드 | 새로고침</title>
+<!-- 방문자 통계 (구글 애널리틱스, 속성: 구매 가이드). 실제 주소에서만 켜짐, 내 테스트(localhost, ?debug=1)는 집계 안 함 -->
+<script>(function(){var h=location.hostname;if(!/(^|\.)serogochimguide\.com$|\.github\.io$/.test(h)||/[?&]debug=1/.test(location.search))return;
+var id="G-J1E64YJ69D",s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id="+id;document.head.appendChild(s);
+window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};gtag("js",new Date());gtag("config",id);})();</script>
 <link rel="icon" type="image/png" href="brand/icon.png">
 <link rel="apple-touch-icon" href="brand/icon.png">
 <meta name="theme-color" content="#e5e5e5">
@@ -694,7 +698,7 @@ const FLOORISH=new Set(["floor","flooring"]);
 /* 창문, 문, 바깥 풍경: 이 둘레에 떨어져 있는 바닥 조각은 베란다나 창밖으로 봄 */
 const OPENING=new Set(["windowpane","door","screen door","curtain","blind","railing","bannister","fence","sky","building","skyscraper","house","tree","mountain","hill","palm"]);
 const HEIC_URL="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js";
-const VERSION="2026.12.01i";
+const VERSION="2026.12.02a";
 const bust=u=>u+(u.indexOf("?")<0?"?":"&")+"v="+VERSION;
 const PICK_KEY="floorPickAt";
 /* 바닥을 다 깐 뒤 사진 위 안내 */
