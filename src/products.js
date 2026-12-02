@@ -21,6 +21,7 @@ window.PRODUCTS = [
   {
     name: "NEH26182",
     code: "NEH26182",
+    adj: { keep: 0.5, bright: 1.55 },
     category: "뉴에코홈",
     image: "tiles/NEH26182.jpg",
     tiles4: "tiles4/NEH26182.jpg",
@@ -33,6 +34,7 @@ window.PRODUCTS = [
   {
     name: "NEH26192",
     code: "NEH26192",
+    adj: { keep: 0.5, bright: 1.7 },
     category: "뉴에코홈",
     image: "tiles/NEH26192.jpg",
     tiles4: "tiles4/NEH26192.jpg",
@@ -93,6 +95,7 @@ window.PRODUCTS = [
   {
     name: "NPT16882",
     code: "NPT16882",
+    adj: { keep: 0.55, bright: 1.6 },
     category: "프리미엄600",
     image: "tiles/NPT16882.jpg",
     tiles4: "tiles4/NPT16882.jpg",
@@ -105,6 +108,7 @@ window.PRODUCTS = [
   {
     name: "NPT16992",
     code: "NPT16992",
+    adj: { keep: 0.5, bright: 1.55 },
     category: "프리미엄600",
     image: "tiles/NPT16992.jpg",
     tiles4: "tiles4/NPT16992.jpg",
@@ -129,6 +133,7 @@ window.PRODUCTS = [
   {
     name: "NPT16332",
     code: "NPT16332",
+    adj: { keep: 0.5, bright: 1.55 },
     category: "프리미엄600",
     image: "tiles/tile-07.jpg",
     tiles4: "tiles4/NPT16332.jpg",

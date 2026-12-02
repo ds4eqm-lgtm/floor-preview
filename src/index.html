@@ -738,7 +738,7 @@ const FLOORISH=new Set(["floor","flooring"]);
 /* 창문, 문, 바깥 풍경: 이 둘레에 떨어져 있는 바닥 조각은 베란다나 창밖으로 봄 */
 const OPENING=new Set(["windowpane","door","screen door","curtain","blind","railing","bannister","fence","sky","building","skyscraper","house","tree","mountain","hill","palm"]);
 const HEIC_URL="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js";
-const VERSION="2026.12.02f";
+const VERSION="2026.12.03a";
 const bust=u=>u+(u.indexOf("?")<0?"?":"&")+"v="+VERSION;
 const PICK_KEY="floorPickAt";
 /* 바닥을 다 깐 뒤 사진 위 안내 */
@@ -849,7 +849,7 @@ uniform float uNoise;
 uniform vec2 uSize,uMaskTexel,uTileMM;
 uniform vec3 uH0,uH1,uH2;
 uniform int uPattern;
-uniform float uRot,uShadeAmt,uSplit,uMaskView,uGrid,uHasTile,uLift;
+uniform float uRot,uShadeAmt,uColorKeep,uBrightP,uSplit,uMaskView,uGrid,uHasTile,uLift;
 /* 확대: 화면에 보이는 사진 부분 (왼쪽 위 u, v 와 폭, 높이, 사진 좌표 0~1) */
 uniform vec4 uView;
 in vec2 vUv;out vec4 o;
@@ -904,6 +904,15 @@ void main(){
     float e2=uKeep.x+kw*log(1.+exp((e-uKeep.x)/kw));
     e2=uKeep.y-kw*log(1.+exp((uKeep.y-e2)/kw));
     lin*=mul*(e2/e);
+    /* 제품별 색 보정: 밝은 컬러가 회색으로 빠지지 않게 원래 타일 색(채도/색상)을 되살리고 밝기를 올림.
+       밝기(luma)는 방 빛에 맞추되 색상·채도는 원래 샘플 쪽으로 uColorKeep 만큼 당김 */
+    if(uColorKeep>0.001){
+      vec3 orig=pow(max(t,vec3(0.)),vec3(2.2));
+      float lu=max(dot(lin,vec3(.2126,.7152,.0722)),1e-5);
+      float ol=max(dot(orig,vec3(.2126,.7152,.0722)),1e-5);
+      lin=mix(lin,orig*(lu/ol),uColorKeep);
+    }
+    lin*=uBrightP;
     vec3 srgb=pow(max(lin,vec3(0.)),vec3(1./2.2));
     /* 사진과 같은 정도의 자글자글한 노이즈 (매끈한 CG 느낌 없애기) */
     vec2 fc=floor(uv*uSize)+.5;
@@ -941,7 +950,7 @@ function initGL(){
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   const loc=gl.getAttribLocation(prog,"p");gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-  ["uPhoto","uMask","uShade","uTile","uAO","uExpo","uKeep","uWB","uNoise","uSize","uMaskTexel","uTileMM","uLayers","uH0","uH1","uH2","uPattern","uRot","uShadeAmt","uSplit","uMaskView","uGrid","uHasTile","uView","uLift"].forEach(n=>U[n]=gl.getUniformLocation(prog,n));
+  ["uPhoto","uMask","uShade","uTile","uAO","uExpo","uKeep","uWB","uNoise","uSize","uMaskTexel","uTileMM","uLayers","uH0","uH1","uH2","uPattern","uRot","uShadeAmt","uColorKeep","uBrightP","uSplit","uMaskView","uGrid","uHasTile","uView","uLift"].forEach(n=>U[n]=gl.getUniformLocation(prog,n));
   TEXN.forEach((n,i)=>{TEX[n]=gl.createTexture();gl.uniform1i(U[n==="ao"?"uAO":"u"+n[0].toUpperCase()+n.slice(1)],i);});
   const one=document.createElement("canvas");one.width=one.height=1;const ox=one.getContext("2d");ox.fillStyle="#fff";ox.fillRect(0,0,1,1);
   upload("ao",one,false);
@@ -1056,6 +1065,7 @@ function draw(){
   gl.uniform1i(U.uPattern,p.pattern==="stagger"?1:p.pattern==="half"?2:p.pattern==="herringbone"?3:0);
   gl.uniform1f(U.uRot,S.rot*Math.PI/180);
   gl.uniform1f(U.uShadeAmt,S.shade);
+  {const a=(S.product&&S.product.adj)||0;gl.uniform1f(U.uColorKeep,a&&a.keep||0);gl.uniform1f(U.uBrightP,a&&a.bright||1);}
   const ex=S.expo||[1,1,1],bk=S.bright||1;
   const lf=brightLift(ex);
   gl.uniform3f(U.uExpo,ex[0]*bk*lf,ex[1]*bk*lf,ex[2]*bk*lf);
