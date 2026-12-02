@@ -738,7 +738,7 @@ const FLOORISH=new Set(["floor","flooring"]);
 /* 창문, 문, 바깥 풍경: 이 둘레에 떨어져 있는 바닥 조각은 베란다나 창밖으로 봄 */
 const OPENING=new Set(["windowpane","door","screen door","curtain","blind","railing","bannister","fence","sky","building","skyscraper","house","tree","mountain","hill","palm"]);
 const HEIC_URL="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js";
-const VERSION="2026.12.02e";
+const VERSION="2026.12.02f";
 const bust=u=>u+(u.indexOf("?")<0?"?":"&")+"v="+VERSION;
 const PICK_KEY="floorPickAt";
 /* 바닥을 다 깐 뒤 사진 위 안내 */
@@ -854,6 +854,7 @@ uniform float uRot,uShadeAmt,uSplit,uMaskView,uGrid,uHasTile,uLift;
 uniform vec4 uView;
 in vec2 vUv;out vec4 o;
 float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float hn(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float h1(float x){return fract(sin(x*91.345+3.17)*47453.123);}
 void main(){
   vec2 uv=uView.xy+vUv*uView.zw;
@@ -906,9 +907,9 @@ void main(){
     vec3 srgb=pow(max(lin,vec3(0.)),vec3(1./2.2));
     /* 사진과 같은 정도의 자글자글한 노이즈 (매끈한 CG 느낌 없애기) */
     vec2 fc=floor(uv*uSize)+.5;
-    float g0=h2(fc*1.013+vec2(3.1,7.7))+h2(fc*.987+vec2(9.3,1.9))-1.;
-    vec3 gc=vec3(h2(fc+vec2(11.,5.)),h2(fc+vec2(2.,19.)),h2(fc+vec2(7.,3.)))-.5;
-    srgb+=uNoise*(vec3(g0*2.45)+gc*.5);
+    float g0=hn(fc*1.013+vec2(3.1,7.7))+hn(fc*.987+vec2(9.3,1.9))-1.;
+    vec3 gc=vec3(hn(fc+vec2(11.,5.)),hn(fc+vec2(2.,19.)),hn(fc+vec2(7.,3.)))-.5;
+    srgb+=uNoise*(vec3(g0*2.45)+gc*.38);
     col=mix(photo,srgb,m);
     if(uGrid>0.){
       vec2 g=P/uTileMM;
