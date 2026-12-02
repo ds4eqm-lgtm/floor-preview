@@ -501,6 +501,31 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
   #shotTip{font-size:11px;margin-top:5px}
   .discm{font-size:9.5px;margin-bottom:4px}
 }
+/* 처음 방문자 튜토리얼(코치마크) */
+#tut{position:fixed;inset:0;z-index:9999;pointer-events:none;font-family:var(--font)}
+#tutDim{position:absolute;inset:0;pointer-events:auto;touch-action:none}
+#tutHole{position:absolute;border-radius:16px;box-shadow:0 0 0 9999px rgba(12,16,24,.74);transition:left .35s cubic-bezier(.4,0,.2,1),top .35s cubic-bezier(.4,0,.2,1),width .35s,height .35s;pointer-events:none}
+#tutHit{position:absolute;pointer-events:auto;cursor:pointer;z-index:2}
+#tutRing{position:absolute;border:2.5px solid rgba(255,255,255,.95);border-radius:18px;pointer-events:none;z-index:3;animation:tutPulse 1.7s ease-out infinite}
+@keyframes tutPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.45)}70%{box-shadow:0 0 0 16px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+#tutHand{position:absolute;width:38px;height:38px;pointer-events:none;z-index:4;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45));animation:tutTap 1.3s ease-in-out infinite}
+@keyframes tutTap{0%,100%{transform:translateY(2px)}50%{transform:translateY(-8px)}}
+#tutCard{position:absolute;left:16px;right:16px;max-width:330px;margin:0 auto;background:#fff;color:#1f2733;border-radius:16px;padding:15px 16px 13px;box-shadow:0 12px 34px rgba(0,0,0,.34);pointer-events:auto;z-index:5;animation:tutIn .3s ease-out;box-sizing:border-box}
+@keyframes tutIn{from{opacity:0;transform:translateY(6px)}}
+#tutCard .step{font-size:12px;font-weight:700;color:#ff7a2f;font-family:"PretendardB",var(--font);letter-spacing:-.01em}
+#tutCard .ttl{font-size:16.5px;font-weight:700;font-family:"PretendardB",var(--font);margin:3px 0 0;color:#1f2733}
+#tutCard .dsc{font-size:13.5px;line-height:1.6;color:#5a6472;margin:6px 0 0;word-break:keep-all}
+#tutCard .row{display:flex;align-items:center;justify-content:space-between;margin-top:14px;gap:10px}
+#tutDots{display:flex;gap:6px}
+#tutDots i{width:7px;height:7px;border-radius:50%;background:#d7dce3;transition:width .2s,background .2s}
+#tutDots i.on{background:#1f3453;width:18px;border-radius:4px}
+#tutSkip{background:none;border:0;color:#9aa4b0;font:inherit;font-size:13px;padding:8px 6px}
+#tutNext{background:#1f3453;color:#fff;border:0;border-radius:999px;padding:9px 18px;font:inherit;font-weight:700;font-size:14px;font-family:"PretendardB",var(--font);margin-left:4px}
+:root[data-theme="dark"] #tutCard{background:#1b2430;color:#fff}
+:root[data-theme="dark"] #tutCard .ttl{color:#fff}
+:root[data-theme="dark"] #tutCard .dsc{color:#aeb6c0}
+:root[data-theme="dark"] #tutDots i{background:#3a4350}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #tutCard{background:#1b2430;color:#fff}:root:not([data-theme="light"]) #tutCard .ttl{color:#fff}:root:not([data-theme="light"]) #tutCard .dsc{color:#aeb6c0}:root:not([data-theme="light"]) #tutDots i{background:#3a4350}}
 </style>
 </head>
 <body>
@@ -713,7 +738,7 @@ const FLOORISH=new Set(["floor","flooring"]);
 /* 창문, 문, 바깥 풍경: 이 둘레에 떨어져 있는 바닥 조각은 베란다나 창밖으로 봄 */
 const OPENING=new Set(["windowpane","door","screen door","curtain","blind","railing","bannister","fence","sky","building","skyscraper","house","tree","mountain","hill","palm"]);
 const HEIC_URL="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js";
-const VERSION="2026.12.02c";
+const VERSION="2026.12.02d";
 const bust=u=>u+(u.indexOf("?")<0?"?":"&")+"v="+VERSION;
 const PICK_KEY="floorPickAt";
 /* 바닥을 다 깐 뒤 사진 위 안내 */
@@ -2594,6 +2619,57 @@ window.__sim={S,setMask:src=>{setMask(src);applyAuto();},render,draw,selectProdu
   hist:{list:()=>histList.map(m=>({id:m.id,t:m.t,hasMask:m.hasMask,params:m.params})),restore:histRestore,del:histDelete,idle:()=>histQ,detect:()=>detectQ},samAllowed,liteMode};
 if(params.get("debug")==="1")window.__sim.dbg={relight:()=>{uploadMask();computeLighting();render();},repaint:()=>{uploadMask();render();},ensureModel,floorPrior,floorPriorPipeline,upsample,modelSize};
 start();
+/* ---- 처음 방문자 튜토리얼: 핵심 3곳을 순서대로 짚어 줌 (모바일, 처음 한 번). ?tut=1 로 다시 보기 ---- */
+(function(){
+  if(!MOB.matches)return;
+  var force=/[?&]tut=1/.test(location.search);
+  try{if(!force&&localStorage.getItem("tutSeen"))return;}catch(e){}
+  var STEPS=[
+    {sel:'label[for="fileCam"]',step:"1단계",ttl:"방 사진 올리기",dsc:"사진촬영이나 앨범에서 방 사진을 올리면 바닥에 타일이 깔려요."},
+    {sel:'.dock .app[data-act="brush"]',step:"2단계",ttl:"바닥 고치기",dsc:"타일이 덜 깔린 곳은 바닥고치기로 칠해서 채워요."},
+    {sel:'.dock .app[data-act="color"]',step:"3단계",ttl:"색상 고르기",dsc:"컬러옵션에서 원하는 색을 골라 바닥을 바꿔 봐요."}
+  ];
+  var i=0,root,hole,ring,hand,hit,card,elStep,elTtl,elDsc,dots,btn;
+  function build(){
+    root=document.createElement("div");root.id="tut";
+    root.innerHTML='<div id="tutDim"></div><div id="tutHole"></div><div id="tutRing"></div>'
+      +'<div id="tutHand"><svg viewBox="0 0 24 24" fill="none"><path d="M9.5 11V5.4a1.4 1.4 0 0 1 2.8 0V11" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M12.3 11V4.6a1.4 1.4 0 0 1 2.8 0V11" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M15.1 11V6.2a1.4 1.4 0 0 1 2.8 0v7.1c0 3.1-2.1 5.6-5.6 5.6s-5.1-2.1-5.1-5V12c0-1 .9-1.6 1.8-1.2l1.2.6" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="#1f3453"/></svg></div>'
+      +'<div id="tutHit"></div>'
+      +'<div id="tutCard"><div class="step" id="tutStep"></div><div class="ttl" id="tutTtl"></div><div class="dsc" id="tutDsc"></div><div class="row"><div id="tutDots"></div><div><button type="button" id="tutSkip">건너뛰기</button><button type="button" id="tutNext">다음</button></div></div></div>';
+    document.body.appendChild(root);
+    hole=root.querySelector("#tutHole");ring=root.querySelector("#tutRing");hand=root.querySelector("#tutHand");
+    hit=root.querySelector("#tutHit");card=root.querySelector("#tutCard");
+    elStep=root.querySelector("#tutStep");elTtl=root.querySelector("#tutTtl");elDsc=root.querySelector("#tutDsc");
+    dots=root.querySelector("#tutDots");btn=root.querySelector("#tutNext");
+    for(var d=0;d<STEPS.length;d++)dots.appendChild(document.createElement("i"));
+    root.querySelector("#tutSkip").onclick=done;btn.onclick=next;hit.onclick=next;
+    root.querySelector("#tutDim").addEventListener("touchmove",function(e){e.preventDefault();},{passive:false});
+    window.addEventListener("resize",place);
+    window.addEventListener("orientationchange",function(){setTimeout(place,300);});
+  }
+  function place(){
+    var st=STEPS[i],t=document.querySelector(st.sel);
+    if(!t){next();return;}
+    var r=t.getBoundingClientRect();
+    if(r.width<2||r.height<2){next();return;}
+    var pad=8,x=r.left-pad,y=r.top-pad,w=r.width+pad*2,h=r.height+pad*2;
+    hole.style.left=ring.style.left=hit.style.left=x+"px";
+    hole.style.top=ring.style.top=hit.style.top=y+"px";
+    hole.style.width=ring.style.width=hit.style.width=w+"px";
+    hole.style.height=ring.style.height=hit.style.height=h+"px";
+    hand.style.left=(r.left+r.width/2-19)+"px";hand.style.top=(r.top+r.height/2-4)+"px";
+    elStep.textContent=st.step;elTtl.textContent=st.ttl;elDsc.textContent=st.dsc;
+    var ds=dots.children;for(var k=0;k<ds.length;k++)ds[k].className=(k===i?"on":"");
+    btn.textContent=(i===STEPS.length-1?"시작하기":"다음");
+    var below=r.top<innerHeight*0.5;
+    if(below){card.style.top=(r.bottom+16)+"px";card.style.bottom="auto";}
+    else{card.style.bottom=(innerHeight-r.top+16)+"px";card.style.top="auto";}
+  }
+  function next(){i++;if(i>=STEPS.length){done();return;}place();}
+  function done(){try{localStorage.setItem("tutSeen","1");}catch(e){}if(root){root.classList.remove("on");root.style.display="none";setTimeout(function(){if(root&&root.parentNode)root.parentNode.removeChild(root);},200);}}
+  build();
+  setTimeout(function(){requestAnimationFrame(function(){if(root){root.style.display="block";place();}});},650);
+})();
 })();
 </script>
 </body>
