@@ -738,7 +738,7 @@ const FLOORISH=new Set(["floor","flooring"]);
 /* 창문, 문, 바깥 풍경: 이 둘레에 떨어져 있는 바닥 조각은 베란다나 창밖으로 봄 */
 const OPENING=new Set(["windowpane","door","screen door","curtain","blind","railing","bannister","fence","sky","building","skyscraper","house","tree","mountain","hill","palm"]);
 const HEIC_URL="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js";
-const VERSION="2026.12.03a";
+const VERSION="2026.12.03b";
 const bust=u=>u+(u.indexOf("?")<0?"?":"&")+"v="+VERSION;
 const PICK_KEY="floorPickAt";
 /* 바닥을 다 깐 뒤 사진 위 안내 */
@@ -976,6 +976,10 @@ function upload(name,src,mip){
    예전에 넣은 밝은 색 더 밝히기(1.42배), 어두운 사진 덜 어둡게 하기는 실제보다 밝게 보여서 끔 (debug=1 일 때 lift, keep0, dexpo 로 시험 가능) */
 const qn=(k,d)=>{const v=parseFloat(params.get(k));return params.get("debug")==="1"&&Number.isFinite(v)?v:d;};
 const BRIGHT_LIFT=qn("lift",1);
+/* 전체 밝기 기준: 타일이 방 빛 때문에 샘플보다 너무 어둡게(회색처럼) 보이지 않게 모든 컬러를 같은 비율로 올림. 단 샘플보다 밝아지진 않게 아래에서 묶음 */
+const GAIN=qn("gain",1.55);
+/* 기본 원색 유지: 방 조명 색에 끌려가지 않고 샘플 색조를 절반 정도 살림 (제품 adj.keep 으로 따로 조절 가능) */
+const DEF_KEEP=qn("ckeep",.5);
 /* 바닥 밝기 위쪽 한도: 원래 색 밝기의 1.12배(화면 밝기로 약 105퍼센트)를 크게 넘지 않게. 아래쪽은 사진 그대로 어둡게 */
 const KEEP=[qn("keep0",0),qn("keep1",1.12)];
 /* 아주 어두운 사진 덜 어둡게 하기: 0 이면 끔 */
@@ -1004,10 +1008,10 @@ function layersLum(layers){
 }
 function brightLift(ex){
   const L=S.tileLum==null?.5:S.tileLum,t=Math.max(0,Math.min(1,(L-.45)/.4)),t2=t*t*(3-2*t);
-  let lf=1+(BRIGHT_LIFT-1)*t2;
-  /* 바닥 가운데 밝기(선형)가 원래 색의 0.9배(화면 밝기로 약 95퍼센트)를 넘지 않게 */
+  let lf=(1+(BRIGHT_LIFT-1)*t2)*GAIN;
+  /* 바닥 가운데 밝기(선형)가 원래 샘플 색의 0.97배(화면 밝기로 약 99퍼센트)를 넘지 않게: 밝은 방에선 덜 올라감 */
   const el=.2126*ex[0]+.7152*ex[1]+.0722*ex[2];
-  if(el>0)lf=Math.min(lf,Math.max(1,.9/el));
+  if(el>0)lf=Math.min(lf,Math.max(1,.97/el));
   return lf;
 }
 
@@ -1065,7 +1069,7 @@ function draw(){
   gl.uniform1i(U.uPattern,p.pattern==="stagger"?1:p.pattern==="half"?2:p.pattern==="herringbone"?3:0);
   gl.uniform1f(U.uRot,S.rot*Math.PI/180);
   gl.uniform1f(U.uShadeAmt,S.shade);
-  {const a=(S.product&&S.product.adj)||0;gl.uniform1f(U.uColorKeep,a&&a.keep||0);gl.uniform1f(U.uBrightP,a&&a.bright||1);}
+  {const a=(S.product&&S.product.adj)||0;gl.uniform1f(U.uColorKeep,a&&a.keep!=null?a.keep:DEF_KEEP);gl.uniform1f(U.uBrightP,a&&a.bright||1);}
   const ex=S.expo||[1,1,1],bk=S.bright||1;
   const lf=brightLift(ex);
   gl.uniform3f(U.uExpo,ex[0]*bk*lf,ex[1]*bk*lf,ex[2]*bk*lf);
