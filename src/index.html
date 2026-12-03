@@ -213,15 +213,17 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
 .calc-out .carea>div{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}
 .calc-out .carea i{font-style:normal;font-size:22px;color:var(--ink);padding-top:14px}
 /* 리무벌 스티커 구매 수량 */
-.cstk{margin-top:20px;text-align:center}
-.cstk-h{margin:0 0 8px;font-family:"PretendardB",var(--font);font-size:19px;font-weight:700;color:var(--title,var(--ink));letter-spacing:-.02em}
+.cstk{margin-top:22px;text-align:center}
+.cstk-h{margin:0 0 12px;font-family:"PretendardB",var(--font);font-size:20px;font-weight:700;color:var(--title,var(--ink));letter-spacing:-.02em}
 /* 600, 450, 우드 가로 세 칸 나란히 */
-.cstk-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.cstk-r{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;padding:9px 4px;border-radius:12px;background:var(--accent-soft);color:var(--ink)}
-.cstk-r span{font-size:12px;color:var(--muted);line-height:1.25;white-space:nowrap}
-.cstk-r span small{display:block;font-size:11.5px;font-weight:700;color:var(--ink)}
-.cstk-r b{font-size:13px;font-weight:400;white-space:nowrap}
-.cstk-r em{font-style:normal;font-family:"PretendardB",var(--font);font-size:23px;font-weight:700;font-variant-numeric:tabular-nums;margin-right:2px;letter-spacing:-.02em}
+.cstk-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cstk-r{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;padding:16px 6px 14px;border-radius:16px;background:var(--accent-soft);color:var(--ink)}
+.cstk-r span{font-size:22px;font-weight:400;color:var(--stk-lab,#1f3453);line-height:1.2;white-space:nowrap;letter-spacing:-.01em}
+.cstk-r span.wd{letter-spacing:.18em;margin-right:-.18em}
+:root[data-theme="dark"] .cstk-r span{--stk-lab:#c9d3e2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cstk-r span{--stk-lab:#c9d3e2}}
+.cstk-r b{font-size:14px;font-weight:400;white-space:nowrap;color:var(--ink)}
+.cstk-r em{font-style:normal;font-family:"PretendardB",var(--font);font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;margin-right:4px;letter-spacing:-.02em}
 /* 하프키트용 계산기: 오렌지 색, 일반 계산기 대신 아래에서 올라옴 */
 .half-go{display:flex;justify-content:flex-end;margin-top:12px}
 .half-btn{min-height:0;height:36px;display:inline-flex;align-items:center;gap:4px;padding:0 10px 0 14px;border:0;border-radius:999px;background:#ff7a2f;color:#fff;font:inherit;font-family:"PretendardB",var(--font);font-size:13.5px;font-weight:700;letter-spacing:-.01em;box-shadow:0 2px 8px rgba(255,122,47,.28);-webkit-tap-highlight-color:transparent}
@@ -234,8 +236,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
 #halfPanel .calc-top .label{color:#ff7a2f}
 .half-sub{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:var(--accent-soft);font-size:12.5px;color:var(--ink);word-break:keep-all}
 .half-sub b{font-family:"PretendardB",var(--font);font-weight:700;color:#ff7a2f;margin-right:4px}
-#halfPanel .cstk-row.one{display:flex;justify-content:center}
-#halfPanel .cstk-row.one .cstk-r{padding:9px 20px}
+#halfPanel .cstk-row.one .cstk-r{grid-column:2}
 #halfPanel .room-h b{color:#ff7a2f}
 @keyframes halfUp{from{transform:translateY(40px);opacity:0}}
 @media (prefers-reduced-motion:reduce){#halfPanel{animation:none!important}}
@@ -641,9 +642,9 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
         <div class="cstk" aria-live="polite">
           <p class="cstk-h">리무벌 스티커 구매 수량</p>
           <div class="cstk-row">
-            <div class="cstk-r"><span>리무벌 스티커<small>600</small></span><b><em id="cS600">0</em> 장</b></div>
-            <div class="cstk-r"><span>리무벌 스티커<small>450</small></span><b><em id="cS450">0</em> 장</b></div>
-            <div class="cstk-r"><span>리무벌 스티커<small>우드</small></span><b><em id="cSWood">0</em> 장</b></div>
+            <div class="cstk-r"><span>600</span><b><em id="cS600">0</em> 장</b></div>
+            <div class="cstk-r"><span>450</span><b><em id="cS450">0</em> 장</b></div>
+            <div class="cstk-r"><span class="wd">우드</span><b><em id="cSWood">0</em> 장</b></div>
           </div>
         </div>
         <p class="cnote">같은 컬러 기준이에요. 컬러가 다르면 수량이 달라질 수 있어요</p>
@@ -663,7 +664,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
         <div class="cstk" aria-live="polite">
           <p class="cstk-h">리무벌 스티커 구매 수량</p>
           <div class="cstk-row one">
-            <div class="cstk-r"><span>리무벌 스티커<small>600</small></span><b><em id="hS600">0</em> 장</b></div>
+            <div class="cstk-r"><span>하프키트</span><b><em id="hS600">0</em> 장</b></div>
           </div>
         </div>
         <div class="half-go"><button type="button" class="half-btn back" id="halfBack">일반 타일 계산기<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
@@ -738,7 +739,7 @@ const FLOORISH=new Set(["floor","flooring"]);
 /* 창문, 문, 바깥 풍경: 이 둘레에 떨어져 있는 바닥 조각은 베란다나 창밖으로 봄 */
 const OPENING=new Set(["windowpane","door","screen door","curtain","blind","railing","bannister","fence","sky","building","skyscraper","house","tree","mountain","hill","palm"]);
 const HEIC_URL="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js";
-const VERSION="2026.12.03b";
+const VERSION="2026.12.03c";
 const bust=u=>u+(u.indexOf("?")<0?"?":"&")+"v="+VERSION;
 const PICK_KEY="floorPickAt";
 /* 바닥을 다 깐 뒤 사진 위 안내 */
