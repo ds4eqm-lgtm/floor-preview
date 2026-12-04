@@ -442,20 +442,20 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
   .discm{display:block;flex:none;margin:2px 0 6px;font-size:10.5px;line-height:1.35;text-align:center;color:var(--sub2)}
   body[data-sheet] .discm,body.full .discm{display:none}
   .side>.disc{display:none!important}
-  /* 아래 남색 메뉴 줄 (화면 끝까지) */
-  .side>.dock{margin:6px calc(-1*max(18px,env(safe-area-inset-left,0px))) 0;padding:12px 6px calc(12px + env(safe-area-inset-bottom,0px));background:var(--navy);gap:0}
-  .dock .app{gap:6px;color:#fff;font-size:11.5px;font-weight:400;letter-spacing:-.03em;border-radius:6px}
-  .dock .app .ic{width:auto;height:30px;border-radius:0;background:none!important;box-shadow:none!important;color:#fff;overflow:visible}
+  /* 아래 회색 메뉴 줄 (화면 끝까지) */
+  .side>.dock{margin:6px calc(-1*max(18px,env(safe-area-inset-left,0px))) 0;padding:12px 6px calc(12px + env(safe-area-inset-bottom,0px));background:var(--band);gap:0}
+  .dock .app{gap:6px;color:var(--title);font-size:11.5px;font-weight:400;letter-spacing:-.03em;border-radius:6px}
+  .dock .app .ic{width:auto;height:30px;border-radius:0;background:none!important;box-shadow:none!important;color:var(--title);overflow:visible}
   .dock .app .ic svg,.dock .app .ic.photo.has svg{display:block;width:30px;height:30px}
   .dock .app .ic::after{display:none}
   .dock .app[aria-pressed="true"] .ic{box-shadow:none}
-  .dock .app:active{background:rgba(255,255,255,.1)}
+  .dock .app:active{background:rgba(0,0,0,.06)}
   .dock .app:active .ic{transform:none}
-  /* 타일계산기만 상단 띠와 같은 회색 네모로 덮어서 따로 눈에 띄게 (메뉴 줄 위아래 끝까지) */
-  .dock .app[data-act="calc"]{align-self:stretch;margin:-12px -6px calc(-12px - env(safe-area-inset-bottom,0px)) 4px;padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));border-radius:0;background:var(--band);color:var(--title)}
-  .dock .app[data-act="calc"] .ic{color:var(--title)}
+  /* 타일계산기만 남색 네모로 덮어서 따로 눈에 띄게 (메뉴 줄 위아래 끝까지) */
+  .dock .app[data-act="calc"]{align-self:stretch;margin:-12px -6px calc(-12px - env(safe-area-inset-bottom,0px)) 4px;padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));border-radius:0;background:var(--navy);color:#fff}
+  .dock .app[data-act="calc"] .ic{color:#fff}
   .dock .app[data-act="calc"]:has(+ #dockProduct:not([hidden])){margin-right:0}
-  .dock .app[data-act="calc"]:active{background:var(--band);filter:brightness(.95)}
+  .dock .app[data-act="calc"]:active{background:var(--navy);filter:brightness(1.15)}
 }
 /* 컴퓨터: 사진 무대를 사진 크기에 딱 맞춰서 옆이나 위아래 회색 여백이 안 생기게 */
 @media (min-width:900px){
@@ -739,7 +739,7 @@ const FLOORISH=new Set(["floor","flooring"]);
 /* 창문, 문, 바깥 풍경: 이 둘레에 떨어져 있는 바닥 조각은 베란다나 창밖으로 봄 */
 const OPENING=new Set(["windowpane","door","screen door","curtain","blind","railing","bannister","fence","sky","building","skyscraper","house","tree","mountain","hill","palm"]);
 const HEIC_URL="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js";
-const VERSION="2026.12.03c";
+const VERSION="2026.12.04a";
 const bust=u=>u+(u.indexOf("?")<0?"?":"&")+"v="+VERSION;
 const PICK_KEY="floorPickAt";
 /* 바닥을 다 깐 뒤 사진 위 안내 */
