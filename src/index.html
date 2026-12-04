@@ -739,7 +739,7 @@ const FLOORISH=new Set(["floor","flooring"]);
 /* 창문, 문, 바깥 풍경: 이 둘레에 떨어져 있는 바닥 조각은 베란다나 창밖으로 봄 */
 const OPENING=new Set(["windowpane","door","screen door","curtain","blind","railing","bannister","fence","sky","building","skyscraper","house","tree","mountain","hill","palm"]);
 const HEIC_URL="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js";
-const VERSION="2026.12.04a";
+const VERSION="2026.12.04b";
 const bust=u=>u+(u.indexOf("?")<0?"?":"&")+"v="+VERSION;
 const PICK_KEY="floorPickAt";
 /* 바닥을 다 깐 뒤 사진 위 안내 */
@@ -2661,9 +2661,14 @@ start();
     root.querySelector("#tutSkip").onclick=done;btn.onclick=next;hit.onclick=next;
     root.querySelector("#tutDim").addEventListener("touchmove",function(e){e.preventDefault();},{passive:false});
     window.addEventListener("resize",place);
-    window.addEventListener("orientationchange",function(){setTimeout(place,300);});
+    window.addEventListener("orientationchange",onRot);
   }
+  /* 튜토리얼이 끝난 뒤에도 화면 크기 변화(안드로이드 주소창 숨김, 회전 등)가 오면 place 가 불려서
+     없는 단계(STEPS[3])를 읽다 오류가 났음. 끝나면 아무것도 안 하고, 듣기도 해제함 */
+  var fin=false;
+  function onRot(){setTimeout(place,300);}
   function place(){
+    if(fin||!root||i>=STEPS.length)return;
     var st=STEPS[i],t=document.querySelector(st.sel);
     if(!t){next();return;}
     var r=t.getBoundingClientRect();
@@ -2682,7 +2687,7 @@ start();
     else{card.style.bottom=(innerHeight-r.top+16)+"px";card.style.top="auto";}
   }
   function next(){i++;if(i>=STEPS.length){done();return;}place();}
-  function done(){try{localStorage.setItem("tutSeen","1");}catch(e){}if(root){root.classList.remove("on");root.style.display="none";setTimeout(function(){if(root&&root.parentNode)root.parentNode.removeChild(root);},200);}}
+  function done(){fin=true;window.removeEventListener("resize",place);window.removeEventListener("orientationchange",onRot);try{localStorage.setItem("tutSeen","1");}catch(e){}if(root){root.classList.remove("on");root.style.display="none";setTimeout(function(){if(root&&root.parentNode)root.parentNode.removeChild(root);},200);}}
   build();
   setTimeout(function(){requestAnimationFrame(function(){if(root){root.style.display="block";place();}});},650);
 })();
