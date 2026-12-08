@@ -564,7 +564,134 @@
     return { soft: out, filled, comps, fmap };
   }
 
-  const api = { refine, guided, boxMean, label, upscale, fillHoles };
+
+  /* 바닥 색으로 넓히기 (colorGrow)
+     의자, 테이블 다리 사이처럼 AI가 가구로 묶었거나 그림자라서 뺀 바닥을 다시 바닥에 넣음. 두 가지 길:
+     (가) AI가 의자, 테이블로 본 자리에서 색이 근처 바닥과 같은 곳 (무늬 바닥이면 무늬 거칠기도 비슷해야)
+     (나) AI도 바닥일 확률을 꽤 준 그림자 자리: 그늘은 창빛 때문에 푸르게 변하니 어두울수록 푸른 쪽 차이를 더 허용
+     벽, 문, 천장 쪽은 제외. 너무 검은 곳(철제 다리)은 제외. 기존 바닥에 붙은 덩어리, 또는 다리 사이에 갇힌 칸만
+     (갇힌 칸은 바닥이 보이는 맨 위 높이보다 아래여야 함: 테이블 윗면 제외) */
+  function colorGrow(rgba, w, h, soft, opt) {
+    opt = opt || {};
+    const N = w * h, out = Float32Array.from(soft), grown = new Uint8Array(N);
+    let floorN = 0;
+    for (let i = 0; i < N; i++) if (soft[i] >= 0.5) floorN++;
+    if (floorN < N * 0.03) return { soft: out, grown: 0, gmap: grown };
+    const L = new Float32Array(N), L2 = new Float32Array(N), C1 = new Float32Array(N), C2 = new Float32Array(N);
+    for (let i = 0; i < N; i++) {
+      const r = rgba[i * 4], g = rgba[i * 4 + 1], b = rgba[i * 4 + 2], l = 0.299 * r + 0.587 * g + 0.114 * b;
+      L[i] = l; L2[i] = l * l; C1[i] = (r - g) / (l + 25); C2[i] = (0.5 * (r + g) - b) / (l + 25);
+    }
+    const rb = Math.max(1, Math.round(Math.max(w, h) / 260));
+    const Lb = boxMean(L, w, h, rb), C1b = boxMean(C1, w, h, rb), C2b = boxMean(C2, w, h, rb);
+    const Lc = boxMean(L, w, h, 1), C1c = boxMean(C1, w, h, 1), C2c = boxMean(C2, w, h, 1);
+    const Lm2 = boxMean(L, w, h, 2), L2m2 = boxMean(L2, w, h, 2), RT = new Float32Array(N);
+    for (let i = 0; i < N; i++) RT[i] = Math.sqrt(Math.max(0, L2m2[i] - Lm2[i] * Lm2[i])) / (Lm2[i] + 5);
+    const fm = new Float32Array(N);
+    for (let i = 0; i < N; i++) fm[i] = soft[i] >= 0.5 ? 1 : 0;
+    const er = boxMean(fm, w, h, rb + 2), core = new Float32Array(N);
+    let coreN = 0;
+    for (let i = 0; i < N; i++) if (er[i] > 0.97) { core[i] = 1; coreN++; }
+    if (coreN < 10) return { soft: out, grown: 0, gmap: grown };
+    /* 근처 바닥 색 기준 (조명 차이 따라감). 근처에 없으면 더 넓게, 그래도 없으면 바닥 전체 평균 */
+    const R = Math.round(Math.max(w, h) / 16), R2 = R * 4, tmp = new Float32Array(N);
+    const cm = boxMean(core, w, h, R), cm2 = boxMean(core, w, h, R2);
+    const G = [0, 0, 0];
+    for (let i = 0; i < N; i++) if (core[i]) { G[0] += Lb[i]; G[1] += C1b[i]; G[2] += C2b[i]; }
+    for (let j = 0; j < 3; j++) G[j] /= coreN;
+    const loc = (src, gi) => {
+      for (let i = 0; i < N; i++) tmp[i] = src[i] * core[i];
+      const m = boxMean(tmp, w, h, R), m2 = boxMean(tmp, w, h, R2), o = new Float32Array(N);
+      for (let i = 0; i < N; i++) o[i] = cm[i] > 0.02 ? m[i] / cm[i] : cm2[i] > 0.003 ? m2[i] / cm2[i] : G[gi];
+      return o;
+    };
+    const rL = loc(Lb, 0), r1 = loc(C1b, 1), r2 = loc(C2b, 2);
+    let s1 = 0, s2 = 0;
+    const rts = [];
+    for (let i = 0; i < N; i++) if (core[i]) { s1 += Math.abs(C1c[i] - r1[i]); s2 += Math.abs(C2c[i] - r2[i]); if ((i & 3) === 0) rts.push(RT[i]); }
+    rts.sort((a, b) => a - b);
+    const t1 = Math.max(0.035, 3.5 * s1 / coreN), t2 = Math.max(0.035, 3.5 * s2 / coreN);
+    const frt = rts.length ? rts[rts.length >> 1] : 0, textured = frt > 0.025;
+    const wall = opt.wall, door = opt.door, ceil = opt.ceil, legs = opt.legs, prior = opt.prior, ppl = opt.ppl;
+    const cand = new Uint8Array(N), loose = new Uint8Array(N), tight = new Uint8Array(N), pb = new Uint8Array(N);
+    for (let i = 0; i < N; i++) {
+      if (soft[i] >= 0.5) continue;
+      if ((wall && wall[i] > 0.3) || (door && door[i] > 0.3) || (ceil && ceil[i] > 0.2) || (ppl && ppl[i] > 0.3)) continue;
+      const lr = Lc[i] / (rL[i] + 1e-3), e1 = Math.abs(C1c[i] - r1[i]), d2 = C2c[i] - r2[i], e2 = Math.abs(d2);
+      const pr = prior ? prior[i] : 0, lg = legs ? legs[i] : 0;
+      /* (가) 의자, 테이블 자리에서 색이 같은 곳 */
+      const lo = pr > 0.3 ? 0.25 : 0.3;
+      const base = lg > 0.35 && lr >= lo && lr <= 1.3 && Lc[i] >= 40;
+      let c = base && e1 <= t1 && e2 <= t2 && (!textured || (RT[i] > 0.3 * frt && RT[i] < 3 * frt));
+      /* (나) AI도 바닥으로 본 그림자 자리 */
+      const sh = Math.min(1, Math.max(0, (1 - lr) / 0.7));
+      const p = pr >= 0.45 && lg < 0.6 && Lc[i] >= 60 && lr >= 0.35 && lr <= 1.15 && e1 <= t1 + 0.12 * sh && d2 <= t2 && d2 >= -(t2 + 0.3 * sh) && (!textured || RT[i] >= 0.5 * frt);
+      if (p) pb[i] = 1;
+      c = c || p;
+      if ((base && e1 <= 2 * t1 && e2 <= 2 * t2) || p) loose[i] = 1;
+      if (c) { cand[i] = 1; if (e1 <= 0.7 * t1 && e2 <= 0.7 * t2 && lr <= 1.15) tight[i] = 1; }
+    }
+    /* 바닥이 보이는 맨 위 높이 (세로줄마다, 좌우 4분의 1 폭 안에서 가장 높은 곳) */
+    const top = new Int32Array(w).fill(h), topW = new Int32Array(w);
+    for (let x = 0; x < w; x++) for (let y = 0; y < h; y++) if (soft[y * w + x] >= 0.5) { top[x] = y; break; }
+    const qw = Math.max(1, Math.round(w / 4));
+    for (let x = 0; x < w; x++) { let m = h; for (let u = Math.max(0, x - qw); u <= Math.min(w - 1, x + qw); u++) if (top[u] < m) m = top[u]; topW[x] = m; }
+    const lb = label(cand, w, h), nc = lb.n, lab = lb.lab, areas = lb.areas;
+    const touch = new Uint8Array(nc + 1), topb = new Uint8Array(nc + 1), minY = new Int32Array(nc + 1).fill(h);
+    const sx = new Float64Array(nc + 1), legS = new Float64Array(nc + 1), tiS = new Float64Array(nc + 1), pbS = new Float64Array(nc + 1), prS = new Float64Array(nc + 1), ppM = new Float32Array(nc + 1);
+    for (let i = 0; i < N; i++) {
+      const c = lab[i]; if (!c) continue;
+      const x = i % w, y = (i / w) | 0;
+      if (y === 0) topb[c] = 1;
+      if (y < minY[c]) minY[c] = y;
+      sx[c] += x; legS[c] += legs ? legs[i] : 0; tiS[c] += tight[i]; pbS[c] += pb[i]; prS[c] += prior ? prior[i] : 0;
+      if (ppl && ppl[i] > ppM[c]) ppM[c] = ppl[i];
+      if ((x > 0 && soft[i - 1] >= 0.5) || (x < w - 1 && soft[i + 1] >= 0.5) || (y > 0 && soft[i - w] >= 0.5) || (y < h - 1 && soft[i + w] >= 0.5)) touch[c] = 1;
+    }
+    const ok = new Uint8Array(nc + 1);
+    for (let c = 1; c <= nc; c++) {
+      const a = areas[c];
+      /* 사람 발치는 제외 (흰 운동화 같은 게 바닥색과 비슷해서 딸려옴) */
+      if (topb[c] || a < 8 || ppM[c] > 0.1) continue;
+      const legm = legS[c] / a, tim = tiS[c] / a, pbm = pbS[c] / a, prm = prS[c] / a;
+      /* 바닥에 붙은 덩어리는 색이 같은 길(가)이고 색이 아주 비슷한 곳이 절반 넘을 때만.
+         그림자 길(나)로 붙은 바닥을 넓히면 그림자가 반쯤만 덮여서 지저분해지고, 색만 비슷한 기둥 밑동도 딸려옴 */
+      if (touch[c]) { ok[c] = a <= 0.12 * N && pbm <= 0.5 && tim >= 0.5 && prm > 0.2 ? 1 : 0; continue; }
+      const cap = (pbm > 0.6 && prm > 0.7 ? 0.06 : 0.01) * N;
+      /* 색 길(가)은 AI가 바닥일 확률을 조금이라도 준 곳만 (의자 등받이 천, 회색 운동기구 같은 곳 제외) */
+      ok[c] = ((legm > 0.45 && tim > 0.6 && prm > 0.2) || (pbm > 0.6 && prm > 0.45)) && a <= cap && minY[c] > topW[Math.round(sx[c] / a)] ? 1 : 0;
+    }
+    for (let i = 0; i < N; i++) if (ok[lab[i]]) grown[i] = 1;
+    /* 테라조 점처럼 빠진 작은 구멍은 메우고(색이 대충 맞을 때만), 혼자 튀는 점은 버림 */
+    const gb = boxMean(Float32Array.from(grown), w, h, 1);
+    let added = 0;
+    for (let i = 0; i < N; i++) {
+      if (soft[i] >= 0.5) continue;
+      const on = grown[i] ? gb[i] > 0.3 : (loose[i] && gb[i] > 0.6);
+      grown[i] = on ? 1 : 0;
+      if (on) { out[i] = 1; added++; }
+    }
+    /* 새로 넣은 칸 안에 남은 작은 점(어두운 테라조 알갱이)은 메움 */
+    if (added) {
+      const hole = new Uint8Array(N);
+      for (let i = 0; i < N; i++) if (out[i] < 0.5) hole[i] = 1;
+      const hl = label(hole, w, h), hb = new Uint8Array(hl.n + 1), hg = new Uint8Array(hl.n + 1);
+      for (let i = 0; i < N; i++) {
+        const c = hl.lab[i]; if (!c) continue;
+        const x = i % w, y = (i / w) | 0;
+        if (x === 0 || y === 0 || x === w - 1 || y === h - 1) { hb[c] = 1; continue; }
+        if (grown[i - 1] || grown[i + 1] || grown[i - w] || grown[i + w]) hg[c] = 1;
+      }
+      const hmax = Math.max(12, Math.round(N * 0.0001));
+      for (let i = 0; i < N; i++) {
+        const c = hl.lab[i];
+        if (c && !hb[c] && hg[c] && hl.areas[c] <= hmax) { out[i] = 1; grown[i] = 1; added++; }
+      }
+    }
+    return { soft: out, grown: added, gmap: grown, thr: [t1, t2, frt] };
+  }
+
+  const api = { refine, guided, boxMean, label, upscale, fillHoles, colorGrow };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.FloorRefine = api;
 })(typeof window !== "undefined" ? window : this);
