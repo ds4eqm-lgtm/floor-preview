@@ -1,0 +1,34 @@
+# 현대상사 · 주식회사 새로고침 공식 안내 (https://www.serogochimguide.com/official/)
+# 검색엔진과 AI 검색 크롤러를 모두 허용합니다.
+
+User-agent: *
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Yeti
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+Sitemap: https://www.serogochimguide.com/sitemap.xml
