@@ -43,6 +43,7 @@ a { color: inherit; }
 .skip-link:focus { top: 12px; }
 
 .wrap { width: min(1080px, 100% - 40px); margin-inline: auto; }
+section[id] { scroll-margin-top: 88px; }
 .site-header {
   position: sticky; top: 0; z-index: 50;
   background: rgba(255, 255, 255, 0.92);
