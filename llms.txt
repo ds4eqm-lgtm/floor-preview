@@ -1,11 +1,11 @@
 # 새로고침 (serogochimguide.com)
 
-> 새로고침 데코타일·장판 구매 가이드와 현대상사·주식회사 새로고침 각각의 공식 안내 페이지를 제공하는 사이트입니다.
+> 새로고침 데코타일·장판 구매 가이드와 현대상사·새로고침 각각의 공식 안내 페이지를 제공하는 사이트입니다.
 
 ## 페이지
 
 - [현대상사 공식 안내](https://www.serogochimguide.com/hyundae/): 광주 도배장판 마루 데코타일 전문점 현대상사의 위치·영업시간·취급 품목·브랜드·결제·아파트 도면·상담 콘텐츠 촬영 혜택 안내
-- [주식회사 새로고침 공식 안내](https://www.serogochimguide.com/serogochim/): 광주 데코타일 도배장판 마루 전문점 주식회사 새로고침의 위치·영업시간·취급 품목·브랜드·결제·온라인 및 현장 자재 주문 안내
+- [새로고침 공식 안내](https://www.serogochimguide.com/serogochim/): 광주 데코타일 도배장판 마루 전문점 새로고침의 위치·영업시간·취급 품목·브랜드·결제·온라인 및 현장 자재 주문 안내
 - [새로고침 구매 가이드](https://www.serogochimguide.com/): 데코타일·장판 시공 미리보기와 수량 계산
 
 ## 핵심 정보
@@ -19,4 +19,4 @@
 ## 개별 안내 (llms.txt)
 
 - 현대상사: https://www.serogochimguide.com/hyundae/llms.txt
-- 주식회사 새로고침: https://www.serogochimguide.com/serogochim/llms.txt
+- 새로고침: https://www.serogochimguide.com/serogochim/llms.txt
